@@ -20,7 +20,7 @@
 // To rewind, support the weight, pull the drum off, wind the thread, then push the drum home.
 
 /* [Display] */
-part = "assembly"; // [assembly,base,cover,hook clip,wall spacer,stand left,stand right,stand crossbar,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
+part = "assembly"; // [assembly,base,cover,hook clip,wall spacer,table stand,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
 show_cover = false;
 // Select the cover hardware shown when show_cover is enabled.
 cover_style = "integrated"; // [integrated,original with clip,original]
@@ -689,9 +689,7 @@ else if(part=="cover") translate([0,0,front_face+cover_h]) rotate([180,0,0]) wat
 else if(part=="hook clip") translate([0,0,clip_front]) rotate([180,0,0])
     translate([-clip_anchor.x,-clip_anchor.y,0]) hook_clip();
 else if(part=="wall spacer") wall_spacer();
-else if(part=="stand left") stand_print(-1);
-else if(part=="stand right") stand_print(1);
-else if(part=="stand crossbar") crossbar();
+else if(part=="table stand") stand_print();
 else if(part=="spacer") spacer();
 else if(part=="hook") translate([0,0,rotor_h]) rotate([180,0,0]) hook();
 else if(part=="passing tongue") rotate([0,-90,0]) passing_tongue();

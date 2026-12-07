@@ -22,20 +22,15 @@ Measure the largest protrusion of a screw end or locknut from the back of your a
 
 ## Table-edge stand
 
-| Print | Quantity |
-| --- | ---: |
-| [Left L](print/stand_left.stl) | 1 |
-| [Right L](print/stand_right.stl) | 1 |
-| [Crossbar](print/stand_crossbar.stl) | 2 |
+Print **one [table stand](print/table_stand.stl)**. Both L-shaped sides and both crossbars are part of one print. The crossbars rest directly on the tabletop and their tops are flush with the 20 mm-high feet. The feet extend 205 mm behind the watch mounting face.
 
-The feet extend 205 mm behind the mounting face. Each upright bolts directly to the two watch eyes on its side. The front and rear crossbars sit in rebates in the feet, with two screws per joint. The assembled stand is 251 mm wide. Centre the **249.4 mm crossbar** on the P1S bed with brim off. Print both L pieces on the supplied broad outside faces.
+For the P1S, centre the STL in its supplied orientation, with the feet on the bed and the uprights pointing up. The 249 mm width runs along the printer's Y axis, leaving 3.5 mm at each end. Turn the brim off.
 
-![Table stand, seen from the watch side](docs/table-stand.png)
+![One-piece table stand, seen from the watch side](docs/table-stand.png)
 
-1. Seat a crossbar at the front and another at the rear. Fit **eight M3 × 16 socket-head screws** from above and eight M3 DIN 985 locknuts in the hex pockets underneath. Check the screw ends and nuts sit above the tabletop, and that the screw heads are below the book-bearing surface.
-2. Place the watch against the four flat pads with the feet pointing away from the drum. Use **four M4 × 25 screws**, washers and nuts through the mounting eyes. The nuts are accessible from behind the pads. Leave the wall spacers out.
-3. Set the front ends of the feet at the table edge. The pendulum and the hanging thread must have a free path in front of the table. Place books across the rear rail and both foot ends. A stiff board beneath narrower books can distribute their weight across both feet.
-4. Support the drive weight while setting the ballast. Ease the load onto the thread and check that both rear feet stay down, including when the pendulum is swinging. The required ballast depends on the driving weight and where the books sit.
+1. Fasten the watch directly to the four flat pads with **four M4 × 30 screws**, washers and nuts. Insert the screws from the watch side. The 5 mm mounting eye and 12 mm pad leave 13 mm of thread behind the pad before washers and nut. The tips project into free space.
+2. Set the front ends of the feet at the table edge, with the pendulum and thread hanging freely in front. Lay books across the rear crossbar and both foot ends. A stiff board beneath narrower books can distribute their weight across both feet.
+3. Support the driving weight while positioning the books. Ease the load onto the thread and check that both rear feet stay down as the pendulum swings.
 
 ## Build the movement
 

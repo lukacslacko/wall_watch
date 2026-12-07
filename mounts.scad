@@ -62,80 +62,65 @@ stand_back = back_face-base_h;
 table_y = mounts[0].y-37;
 mount_levels = [mounts[0].y-table_y,mounts[1].y-table_y];
 mount_span = mounts[3].x-mounts[0].x;
-cheek_w = 10;
+cheek_w = 9;
 foot_depth = 205;
+foot_front = 6;
 foot_h = 20;
-rail_h = 10;
 rail_width = 24;
-rail_depths = [57,185];
-rail_end = 9.2;       // outboard of each mounting-hole centre
-rail_screw_w = 5;
-rail_pitch = 12;
-lap_slop = 0.20;      // each side of rail, in the depth direction
-head_depth = 3.4;     // M3 socket head below the book-bearing face
-nut_depth = 4.6;      // DIN 985 pocket recessed above the table
-stand_screw_bore = 3.5;
 
-// Local axes are depth onto table, height above table and distance outboard.
-module stand_side() {
-    top = mount_levels[1]+9;
+// One continuous footprint. The two crossbars share both faces with the feet.
+module stand_floor() {
+    span = mount_span+2*cheek_w;
+    length = foot_depth-foot_front;
+    translate([0,(foot_front+foot_depth)/2,0]) linear_extrude(foot_h)
+        difference() {
+            offset(r=2) square([span-4,length-4],center=true);
+            offset(r=7) square([mount_span-14,length-2*rail_width-14],center=true);
+        }
+}
+
+// Local axes are depth onto the table, height, and distance outboard.
+module stand_upright() {
+    top = mount_levels[1]+10;
     difference() {
         union() {
             linear_extrude(cheek_w) polygon([
-                [2,top],[16,top],[16,75],[43,foot_h],
-                [foot_depth-2,foot_h],[foot_depth,foot_h-2],[foot_depth,0],
-                [6,0],[2,5]
+                [foot_front,0],[2,5],[2,top],[16,top],[16,75],
+                [43,foot_h],[43,foot_h-1],[16,foot_h-1],[16,0]
             ]);
-            for(v=mount_levels)
+            // The inward-projecting pads grow from ramps when printed upright.
+            for(v=mount_levels) hull() {
+                translate([2,v-17,0]) cube([10,1,cheek_w]);
                 translate([0,v-8,-7]) cube([12,16,cheek_w+7]);
+            }
         }
         for(v=mount_levels) {
             translate([-eps,v,0]) rotate([0,90,0]) cylinder(d=4.5,h=12+2*eps);
-            // Rear access for washer, nut and driver, including at the lower gusset.
-            translate([12,v,0]) rotate([0,90,0]) cylinder(d=12,h=48);
-        }
-        for(u=rail_depths) {
-            translate([u-rail_width/2-lap_slop,foot_h-rail_h,-eps])
-                cube([rail_width+2*lap_slop,rail_h+eps,cheek_w+2*eps]);
-            for(du=[-rail_pitch/2,rail_pitch/2])
-                translate([u+du,-eps,rail_screw_w]) rotate([-90,0,0]) {
-                    cylinder(d=stand_screw_bore,h=foot_h+2*eps);
-                    hexagon(5.8,nut_depth+eps);
-                }
-        }
-    }
-}
-
-// Both STLs place the uninterrupted outboard side on the print bed.
-module stand_print(side) {
-    translate([0,0,cheek_w]) scale([-side,1,-1]) stand_side();
-}
-
-// Centred in X and Y, bottom on the print bed. One print fits either lap.
-module crossbar() {
-    span = mount_span+2*rail_end;
-    difference() {
-        linear_extrude(rail_h) offset(r=1.2)
-            square([span-2.4,rail_width-2.4],center=true);
-        for(s=[-1,1], du=[-rail_pitch/2,rail_pitch/2])
-            translate([s*(mount_span/2+rail_screw_w),du,-eps]) {
-                cylinder(d=stand_screw_bore,h=rail_h+2*eps);
-                translate([0,0,rail_h-head_depth+eps])
-                    cylinder(d=6.2,h=head_depth+eps);
+            // The 45-degree roof over the nut and tool clearance prints upright.
+            translate([12,v,0]) rotate([0,90,0]) linear_extrude(48) union() {
+                circle(d=12);
+                polygon([[-6/sqrt(2),6/sqrt(2)],[0,6*sqrt(2)],[6/sqrt(2),6/sqrt(2)]]);
             }
+        }
     }
 }
 
-module installed_side(side) {
-    x = side<0 ? mounts[0].x : mounts[3].x;
-    multmatrix([[0,0,side,x],[0,1,0,table_y],[-1,0,0,stand_back],[0,0,0,1]])
-        stand_side();
+// X is left-to-right, Y extends onto the table and Z is height above it.
+module stand() {
+    union() {
+        stand_floor();
+        for(side=[-1,1])
+            multmatrix([[0,0,side,side*mount_span/2],[1,0,0,0],
+                        [0,1,0,0],[0,0,0,1]]) stand_upright();
+    }
 }
-module installed_rail(u) {
-    translate([(mounts[0].x+mounts[3].x)/2,table_y+foot_h-rail_h,stand_back-u])
-        rotate([-90,0,0]) crossbar();
+
+module stand_print() {
+    // Put the 249 mm width along bed Y to clear the P1S front-left exclusion.
+    rotate([0,0,-90]) translate([0,-foot_depth/2,0]) stand();
 }
+
 module table_stand() {
-    for(side=[-1,1]) color("#587277") installed_side(side);
-    for(u=rail_depths) color("#80989c") installed_rail(u);
+    color("#587277") translate([(mounts[0].x+mounts[3].x)/2,table_y,stand_back])
+        rotate([-90,0,0]) stand();
 }
