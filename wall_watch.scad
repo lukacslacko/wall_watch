@@ -1,9 +1,8 @@
-// Watch 7. Dimensions in mm, angles in degrees. The front is viewed from +Z.
+// Wall watch. Dimensions in mm, angles in degrees. The front is viewed from +Z.
 // Assembly: View > Animate, 30 FPS, 240 steps. F5 shows motion; individual parts export at rest.
 // The cover is hidden initially. Scrub manual_phase with use_animation off.
-// From watch6, replace the base, cover, compound wheel, drum wheel and drum.
-// Reuse the flanged cover bearing, pendulum, keeper, escapement, 70/14 driver
-// and six spacers. Six 1 x 12 mm steel pins are used in total.
+// For an assembled watch7, print only the hook clip to add the pallet guide.
+// For a new build, the cover includes the same guide. See README.md for mounting.
 // Print the pendulum alone, centred in its exported diagonal orientation, with brim off.
 // Fill the bob symmetrically with up to eight ordinary M6 nuts. Fit the keeper with two
 // M3 x 12 screws from the front and nuts at the back. Start the pendulum by hand.
@@ -21,8 +20,11 @@
 // To rewind, support the weight, pull the drum off, wind the thread, then push the drum home.
 
 /* [Display] */
-part = "assembly"; // [assembly,base,cover,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
+part = "assembly"; // [assembly,base,cover,hook clip,wall spacer,stand left,stand right,stand crossbar,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
 show_cover = false;
+// Select the cover hardware shown when show_cover is enabled.
+cover_style = "integrated"; // [integrated,original with clip,original]
+mounting = "none"; // [none,table stand,wall spacers]
 show_axles = true;
 show_thread = true;
 use_animation = true;
@@ -69,6 +71,14 @@ return_preload = 1.0; // [0.4:0.2:1.8]
 // Width along the axle. Increase if the hook returns late, decrease for a lighter
 // release. Changing width alone requires reprinting only the return leaf.
 return_width = 2.4; // [1.2:0.4:4.0]
+
+/* [Hook guide and mounting] */
+// Clear space ahead of the nominal front face of the hook, at its locking end.
+guide_gap = 0.40; // [0.2:0.2:1.0]
+// Total interference across the 6 mm beam. Larger grips tighter.
+clip_grip = 0.12; // [0:0.02:0.26]
+// Distance from the back of the base to the wall.
+wall_spacing = 8; // [4:1:16]
 
 /* [Hidden] */
 $fn = 96;
@@ -618,6 +628,8 @@ module spacer() {
     }
 }
 
+include <mounts.scad>
+
 module assembly() {
     total = finished_swings*tooth_step+wa;
     da = drum_home-total/train_ratio;
@@ -651,7 +663,13 @@ module assembly() {
             cylinder(d=1,h=rotor_h+endshake+2*socket_depth-0.4);
     if(show_axles) color("silver") at(drum_axis,back_face+pad_height+wheel_back_z-socket_depth)
         cylinder(d=1,h=rotor_h+endshake+2*socket_depth-0.4);
-    if(show_cover) color("#9baebf",0.75) render(convexity=12) frame(true);
+    if(show_cover) {
+        color("#9baebf",0.75) render(convexity=12) watch_cover(cover_style=="integrated");
+        if(cover_style=="original with clip") color("#cf7651") hook_clip();
+    }
+    if(mounting=="table stand") table_stand();
+    if(mounting=="wall spacers") for(p=mounts)
+        color("#a57b62") at(p,back_face-base_h-wall_spacing) wall_spacer();
 }
 
 assert(release_lift>unlock_lift,"Tongue releases before pallet clears the tooth");
@@ -667,7 +685,13 @@ if(show_measurements)
         rod_cut_mm=rotor_h+endshake+2*socket_depth-0.4);
 if(part=="assembly") assembly();
 else if(part=="base") translate([0,0,base_h-back_face]) frame(false);
-else if(part=="cover") translate([0,0,front_face+cover_h]) rotate([180,0,0]) frame(true);
+else if(part=="cover") translate([0,0,front_face+cover_h]) rotate([180,0,0]) watch_cover();
+else if(part=="hook clip") translate([0,0,clip_front]) rotate([180,0,0])
+    translate([-clip_anchor.x,-clip_anchor.y,0]) hook_clip();
+else if(part=="wall spacer") wall_spacer();
+else if(part=="stand left") stand_print(-1);
+else if(part=="stand right") stand_print(1);
+else if(part=="stand crossbar") crossbar();
 else if(part=="spacer") spacer();
 else if(part=="hook") translate([0,0,rotor_h]) rotate([180,0,0]) hook();
 else if(part=="passing tongue") rotate([0,-90,0]) passing_tongue();
