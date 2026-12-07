@@ -20,11 +20,12 @@
 // To rewind, support the weight, pull the drum off, wind the thread, then push the drum home.
 
 /* [Display] */
-part = "assembly"; // [assembly,base,cover,hook clip,wall spacer,table stand,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
+part = "assembly"; // [assembly,base,cover,hook clip,wall spacer,table stand,drum support kit,support anchor,support arm,support pin,support spacer,spacer,compound,drum wheel,drum bearing,drum,fit strip,pendulum,bob keeper,hook,passing tongue,return leaf,escape wheel,driver]
 show_cover = false;
 // Select the cover hardware shown when show_cover is enabled.
 cover_style = "integrated"; // [integrated,original with clip,original]
 mounting = "none"; // [none,table stand,wall spacers]
+show_drum_support = false;
 show_axles = true;
 show_thread = true;
 use_animation = true;
@@ -79,6 +80,12 @@ guide_gap = 0.40; // [0.2:0.2:1.0]
 clip_grip = 0.12; // [0:0.02:0.26]
 // Distance from the back of the base to the wall.
 wall_spacing = 8; // [4:1:16]
+
+/* [Front drum support] */
+// Measured from the front drum face to the hex axle tip. Assembly preview only.
+support_recess = 3.5; // [3:0.1:4]
+// Stationary round pin inside the rotating drum hex. A smaller pin runs looser.
+support_pilot_d = 9.6; // [9.2:0.05:9.8]
 
 /* [Hidden] */
 $fn = 96;
@@ -629,10 +636,13 @@ module spacer() {
 }
 
 include <mounts.scad>
+include <drum_support.scad>
 
 module assembly() {
     total = finished_swings*tooth_step+wa;
     da = drum_home-total/train_ratio;
+    spool_z = show_drum_support ? key_tip_z+support_recess-drum_h : drum_z;
+    mount_offset = show_drum_support ? support_shim : 0;
     color("#566d80") render(convexity=12) frame(false);
     for(p=post) color("#8b9eaa") at(p,back_face) spacer();
     color("#dfa443") rotate([0,0,wa]) render(convexity=12) escape_wheel();
@@ -641,9 +651,9 @@ module assembly() {
     color("#b7874a") at(compound_axis) rotate([0,0,compound_home+total/5*14/compound_n]) render() compound();
     color("#d29b52") at(drum_axis) rotate([0,0,da]) render() drum_wheel();
     color("#8199a3") at(drum_axis) render() drum_bearing();
-    color("#a85837") at(drum_axis,drum_z) rotate([0,0,da]) render() drum();
+    color("#a85837") at(drum_axis,spool_z) rotate([0,0,da]) render() drum();
     if(show_thread) color("#524941")
-        at(drum_axis+[drum_r+0.25,0],drum_z+drum_h/2) rotate([90,0,0])
+        at(drum_axis+[drum_r+0.25,0],spool_z+drum_h/2) rotate([90,0,0])
             cylinder(d=0.5,h=200+PI*drum_diameter*total/(360*train_ratio),$fn=16);
     at(pend_axis) rotate([0,0,pa]) {
         color("#408c91") render() pendulum();
@@ -667,9 +677,10 @@ module assembly() {
         color("#9baebf",0.75) render(convexity=12) watch_cover(cover_style=="integrated");
         if(cover_style=="original with clip") color("#cf7651") hook_clip();
     }
-    if(mounting=="table stand") table_stand();
+    if(show_drum_support) drum_support_assembly();
+    if(mounting=="table stand") translate([0,0,-mount_offset]) table_stand();
     if(mounting=="wall spacers") for(p=mounts)
-        color("#a57b62") at(p,back_face-base_h-wall_spacing) wall_spacer();
+        color("#a57b62") at(p,back_face-base_h-wall_spacing-mount_offset) wall_spacer();
 }
 
 assert(release_lift>unlock_lift,"Tongue releases before pallet clears the tooth");
@@ -690,6 +701,11 @@ else if(part=="hook clip") translate([0,0,clip_front]) rotate([180,0,0])
     translate([-clip_anchor.x,-clip_anchor.y,0]) hook_clip();
 else if(part=="wall spacer") wall_spacer();
 else if(part=="table stand") stand_print();
+else if(part=="drum support kit") drum_support_kit();
+else if(part=="support anchor") anchor_print();
+else if(part=="support arm") arm_print();
+else if(part=="support pin") support_pin();
+else if(part=="support spacer") support_spacer();
 else if(part=="spacer") spacer();
 else if(part=="hook") translate([0,0,rotor_h]) rotate([180,0,0]) hook();
 else if(part=="passing tongue") rotate([0,-90,0]) passing_tongue();

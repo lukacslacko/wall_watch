@@ -32,6 +32,21 @@ For the P1S, centre the STL in its supplied orientation, with the feet on the be
 2. Set the front ends of the feet at the table edge, with the pendulum and thread hanging freely in front. Lay books across the rear crossbar and both foot ends. A stiff board beneath narrower books can distribute their weight across both feet.
 3. Support the driving weight while positioning the books. Ease the load onto the thread and check that both rear feet stay down as the pendulum swings.
 
+## Front drum support
+
+Print the [drum support kit](print/drum_support_kit.stl) once in the supplied orientation. It contains a fixed saddle, a removable front arm with a round pilot, a drop-in locking pin and three 5 mm spacers. The PLA print settings used for the fit layout are 0.2 mm layers, four walls, 25% infill and supports off. It fits the existing drum, cover and one-piece stand.
+
+![Front drum support and bearing detail](docs/drum-support.svg)
+
+1. Support the driving weight and take the tension off the thread. Measure from the front face of the drum down to the solid hex axle tip. The arm is sized for **3–4 mm of open socket**. The standard fully seated drum leaves only 0.45 mm. Check that the drum still grips the drive hex at its running position.
+2. Lower the saddle over the short web of the **back plate**, immediately to the left of the upper-right mounting eye as viewed from the front. Put the saddle's 5 mm tab between that eye and the stand. Place a 5 mm spacer at each of the other three eyes and fit the four M4 × 30 screws, washers and nuts. The eye, spacer or tab, and stand pad total 22 mm at each screw.
+3. Slide the front arm straight back onto the rectangular rail and guide the pilot into the drum. Seat the sleeve against the rail shoulder and drop the printed pin in from above. Turn the drum by hand for a full revolution to check the flange and knot clear the arm. With the watch secured and the stand ballasted, ease the weight onto the thread and watch the top of the drum wheel for renewed contact with the cover.
+4. To rewind, support the weight, lift out the pin and pull the arm straight forward. The drum can then slide off its hex. The saddle stays bolted to the stand.
+
+The round pilot is 9.6 mm in diameter and 5 mm long. Its tip stops 1 mm ahead of the nominal axle tip. With a 3–4 mm recess it enters the rotating socket by 2–3 mm, leaving 2–3 mm between the drum face and pilot shoulder. At that position the drum still overlaps 5.4–6.4 mm of the drive hex, including its lead-in. The load passes up the arm, over the top rail and into the back web and mounting screw. The actual load capacity and running friction have yet to be measured.
+
+If the printed pilot runs tight, reduce `support_pilot_d` and export **support arm** on its own. In the assembly preview, turn on **show_drum_support** and set **mounting** to **table stand**. The **support_recess** control previews the drum position.
+
 ## Build the movement
 
 The [movement print pack](print/movement.zip) contains all movement STLs, including the integrated cover, three drum fits and the optional fit strip. Print one of each movement part, **six frame spacers**, and **one** of the three drums. The two spring blades are oriented flat for printing at 0.2 mm layer height. Each blade is two layers (0.4 mm) thick. Print the long pendulum by itself, centred in the supplied diagonal orientation with the brim off.
@@ -55,7 +70,7 @@ The [movement print pack](print/movement.zip) contains all movement STLs, includ
 
 ## OpenSCAD
 
-Open [wall_watch.scad](wall_watch.scad) with [mounts.scad](mounts.scad) alongside it. The **part** selector exports individual parts in print orientation. For the assembled view, enable **show_cover**, choose **integrated** or **original with clip**, and select **table stand** or **wall spacers** under **mounting**. Use *View → Animate* at 30 FPS and 240 steps to see the hook release and reengage. With animation disabled, **manual_phase** scrubs through one cycle.
+Open [wall_watch.scad](wall_watch.scad) with [mounts.scad](mounts.scad) and [drum_support.scad](drum_support.scad) alongside it. The **part** selector exports individual parts in print orientation. For the assembled view, enable **show_cover**, choose **integrated** or **original with clip**, and select **table stand** or **wall spacers** under **mounting**. Use *View → Animate* at 30 FPS and 240 steps to see the hook release and reengage. With animation disabled, **manual_phase** scrubs through one cycle.
 
 The default bare drum is 36 mm in diameter. One full pendulum cycle releases one escape tooth and pays out about 0.077 mm of thread on the bare drum. Winding additional layers increases that distance.
 
