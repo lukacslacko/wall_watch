@@ -1,5 +1,9 @@
 # Wall watch
 
+**[Watch 8 prototype and build instructions](watch8/README.md)** · [560∶1 CAD](watch8/watch8.scad) · [Energy and motion checks](watch8/engineering.md)
+
+The instructions below describe the working 210∶1 watch 7. Its files are unchanged.
+
 A weight-driven, 3D-printed pendulum movement with a seven-tooth escape wheel. One turn of the winding drum gives **210 escape-wheel turns** through three meshes, 98/14 × 84/14 × 70/14. The watch7 movement has been printed and run in PLA on a Bambu Lab P1S. The hook guides and mounts below have been checked in CAD and still need a physical fit test.
 
 ## Add a hook guide to an assembled watch7
