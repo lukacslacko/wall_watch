@@ -25,7 +25,7 @@ C = np.array([173.38396446, -1.74162465])
 
 
 def mesh(step, braced, pad):
-    """CSG equivalent of the cage. Replace the 0.2 mm bridge steps by a 3.4 mm round hole."""
+    """CSG of the cage and integral feet. Cylinders are analytic in this model."""
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
     gmsh.model.add("watch8")
@@ -42,40 +42,54 @@ def mesh(step, braced, pad):
 
     solid = []
     void = []
-    for j, p in enumerate(posts):
+    legs = [(x, 83 if y > 0 else -95) for x, y in posts]
+
+    def foot(p, q):
+        # Common external tangents of the two end circles.
+        gap = q[1] - p[1]
+        dy = -3 / gap
+        dx = np.sqrt(1 - dy * dy)
+        v = [
+            (a + side * r * dx, b + r * dy)
+            for (a, b), r, side in [(p, 5, 1), (q, 8, 1), (q, 8, -1), (p, 5, -1)]
+        ]
+        ids = [g.addPoint(x, y, -0.8) for x, y in v]
+        loop = g.addCurveLoop([g.addLine(i, k) for i, k in zip(ids, ids[1:] + ids[:1])])
+        trapezoid = g.extrude([(2, g.addPlaneSurface([loop]))], 0, 0, 7.6)
+        return [o for o in trapezoid if o[0] == 3] + [cyl(p, 5, -0.8, 7.6)]
+
+    for j, (p, q) in enumerate(zip(posts, legs)):
         solid.extend(
             [
-                cyl(p, 8, 10.8, 29.2),
-                (3, g.addCone(*p, 40, 0, 0, 3, 8, 10)),
-                cyl(p, 10, 43, 8),
+                cyl(q, 8, -0.8, 40.8),
+                (3, g.addCone(*q, 40, 0, 0, 3, 8, 10)),
+                cyl(q, 10, 43, 8),
             ]
         )
-        solid.append(rect(p, D if j < 2 else C, 5.5))
-        side = -1 if j < 2 else 1
-        pts = [
-            (-3.3, 0),
-            (-3.3 + 2.95 / math.sqrt(3), -2.95),
-            (10, -2.95),
-            (10, 2.95),
-            (-3.3 + 2.95 / math.sqrt(3), 2.95),
-        ]
-        ids = [g.addPoint(p[0] + side * x, p[1] + side * y, 12.8) for x, y in pts]
-        loop = g.addCurveLoop([g.addLine(i, k) for i, k in zip(ids, ids[1:] + ids[:1])])
-        slot = g.extrude([(2, g.addPlaneSurface([loop]))], 0, 0, 4.4)
-        void.extend(
-            [o for o in slot if o[0] == 3] + [cyl(p, 1.7, 10, 3), cyl(p, 2.1, 17, 3.2)]
-        )
+        solid.extend(foot(p, q))
+        solid.append(rect(q, D if j < 2 else C, 6.5))
+        void.append(cyl(p, 1.7, -1, 9))
     if braced:
-        solid.extend([rect(posts[i], posts[i + 2], 4.5) for i in (0, 1)])
+        solid.extend([rect(legs[i], legs[i + 2], 4.5) for i in (0, 1)])
     solid.extend(
         [cyl(D, 8, 43, 8), cyl(C, 8, 43, 8), cyl(D, 4, 42.4, 0.60), rect(D, C, 5.5)]
     )
-    void.extend([cyl(p, 1.65, 42, 6.2) for p in (D, C)])
+    void.extend(
+        [
+            cyl(C, 1.65, 42, 6.2),
+            cyl(D, 1.65, 42, 10),
+            (3, g.addCylinder(D[0], D[1] - 20, 48.8, 0, 40, 0, 0.8)),
+        ]
+    )
     whole = g.fuse(solid[:1], solid[1:])[0]
     part = g.cut(whole, void)[0]
     assert len(part) == 1
     # Imprint the actual contact patches, so mesh size does not set their radii.
-    discs = [(2, g.addDisk(*p, 10.8, pad / 2, pad / 2)) for p in posts]
+    discs = [
+        (2, g.addDisk(*p, z, pad / 2, pad / 2)) for p in posts for z in (-0.8, 6.8)
+    ]
+    # Imprint the depth of shaft engagement in the through bearing.
+    discs.append((2, g.addDisk(*D, 47.8, 1.65, 1.65)))
     g.fragment(part, discs)
     g.synchronize()
     print("CAD volume", g.getMass(*part[0]), flush=True)
@@ -84,13 +98,13 @@ def mesh(step, braced, pad):
     gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
     gmsh.option.setNumber("Mesh.Algorithm3D", 1)
     gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 19)
-    # Resolve the nut slots, seats and bearing sockets even in the coarse run.
+    # Resolve the foot holes and bearing sockets even in the coarse run.
     gmsh.model.mesh.setSizeCallback(
         lambda dim, tag, x, y, z, lc: min(
             lc,
             (
                 1.6
-                if z < 20.5
+                if z < 8.5
                 else (
                     1.25
                     if (x - D[0]) ** 2 + (y - D[1]) ** 2 < 10
@@ -135,7 +149,7 @@ def loads(mass, z, torque=True):
     ]
 
 
-spans = [(9.2, 45.3), (0.3, 45.6)]
+spans = [(9.2, 45.1), (0.3, 45.6)]
 
 
 def beam(f, span, E=100000.0):
@@ -168,9 +182,11 @@ def solve(step=3.5, braced=True, order=2, save=None, pad=10):
     e = ElementTetP2() if order == 2 else ElementTetP1()
     basis = Basis(m, ElementVector(e), intorder=2)
     print("mesh", m.nelements, "tetrahedra,", basis.N, "DOF", flush=True)
-    # Fix only the contact patches of the four 10 mm bosses on the middle plate.
+    # Clamp both faces of each foot where the plates pinch it.
     co = basis.doflocs
-    fixed = (abs(co[2] - 10.8) < 0.00001) & np.logical_or.reduce(
+    fixed = (
+        (abs(co[2] - 6.8) < 0.00001) | (abs(co[2] + 0.8) < 0.00001)
+    ) & np.logical_or.reduce(
         [np.hypot(co[0] - x, co[1] - y) <= pad / 2 + 0.001 for x, y in posts]
     )
     free = np.where(~fixed)[0]
@@ -184,7 +200,9 @@ def solve(step=3.5, braced=True, order=2, save=None, pad=10):
         q = m.p[:, m.facets[:, facets]]
         rr = np.hypot(q[0] - p[0], q[1] - p[1])
         ring = facets[
-            np.all(abs(rr - 1.65) < 0.0001, axis=0) & (np.ptp(q[2], axis=0) > 0.0001)
+            np.all(abs(rr - 1.65) < 0.0001, axis=0)
+            & (np.ptp(q[2], axis=0) > 0.0001)
+            & (np.max(q[2], axis=0) < (47.801 if j == 0 else 48.201))
         ]
         assert len(ring) > 12
         fb = FacetBasis(m, ElementVector(e), facets=ring, intorder=3)

@@ -83,11 +83,11 @@ def gears():
 
 
 def check():
-    assert len(m) == 20
+    assert len(m) == 19
     for n, k in m.items():
         assert (
             k.is_volume
-            and len(k.split(only_watertight=False)) == (2 if n == "nut_test" else 1)
+            and len(k.split(only_watertight=False)) == 1
             and k.extents.max() < 251
         ), n
         assert abs(k.bounds[0, 2]) < 0.001
@@ -112,7 +112,8 @@ def check():
         s[n] = place(n, p, z, a, f)
     s["passing_tongue"] = place("passing_tongue", H, 3.2, 15, 90, (0, 1, 0))
     for j, p in enumerate(post):
-        s[f"post{j}"] = place("spacer", p, -0.8)
+        if j < 2:
+            s[f"post{j}"] = place("spacer", p, -0.8)
         s[f"screw{j}"] = tr.creation.cylinder(radius=1.5, height=20).apply_translation(
             [*p, 7.5]
         )
@@ -121,22 +122,68 @@ def check():
         )
         s[f"nut{j}"] = tr.creation.cylinder(
             radius=5.5 / np.sqrt(3), height=4, sections=6
-        ).apply_translation([*p, 14.8 if j >= 2 else 12.8])
+        ).apply_translation([*p, 12.8])
     for j, p in enumerate([E, A, B, H, P, C, D]):
         k = j >= 5
         lo, hi = (-3, 9) if not k else [(-3, 47), (7.8, 47.8)][j - 5]
         s[f"axle{j}"] = tr.creation.cylinder(
             radius=1.5 if k else 0.5, height=hi - lo
         ).apply_translation([*p, (lo + hi) / 2])
+
+    def wire(a, b, r=0.5):
+        return tr.creation.cylinder(radius=r, segment=np.array([a, b]))
+
+    s["pin"] = wire(
+        [*D, 48.8] + np.array([0, -16, 0]), [*D, 48.8] + np.array([0, 14, 0])
+    )
+    s["bend"] = wire(
+        [*D, 48.8] + np.array([0, 14, 0]), [*D, 48.8] + np.array([4, 14, 0])
+    )
     mm = {n: manifold(k) for n, k in s.items()}
-    # Screw threads intentionally occupy the inside of each modelled nut.
-    # Check the complete nut insertion path as one swept solid.
-    for j in range(2, 6):
-        nut = s[f"nut{j}"]
-        swept = tr.convex.convex_hull(
-            np.vstack([nut.vertices, nut.vertices + [(-14 if j < 4 else 14), 0, 0]])
-        )
-        assert abs((manifold(swept) ^ mm["cage"]).volume()) < 1e-4
+
+    # Prove the plate fits laterally. Over its whole travel, the plate is
+    # between the four legs and above every foot, well behind the front truss.
+    lo, hi = s["mid"].bounds
+    assert lo[1] > -87 and hi[1] < 75 and lo[2] + 6 > 6.8 and hi[2] + 6 < 40
+    for i in range(0, 7):
+        assert (mm["cage"] ^ mm["mid"].translate([0, 0, i])).volume() < 0.0001
+    # Slide the complete winding stack, washer first against the plate, from
+    # the right. A bounding box for the full sweep clears both sides.
+    for name in ["washer", "ratchet", "click", "drum"]:
+        lo, hi = s[name].bounds
+        hi = hi + np.array([110, 0, 0])
+        assert lo[2] >= 10.8 - 1e-6 and hi[2] <= 42.2 + 1e-6
+        assert lo[1] > -87 and hi[1] < 75
+    # Front access for the shaft, followed by the transverse wire from above.
+    for sweep, obstacles in [
+        (
+            wire([*D, 7.8], [*D, 95], 1.5),
+            ["mid", "cage", "washer", "ratchet", "click", "drum"],
+        ),
+        (
+            wire([*D, 48.8] + np.array([0, -16, 0]), [*D, 48.8] + np.array([0, 47, 0])),
+            ["cage", "axle6"],
+        ),
+        (wire([*C, -3], [*C, 47], 1.5), ["mid", "cage", "sleeve", "third", "base"]),
+    ]:
+        for name in obstacles:
+            assert abs((manifold(sweep) ^ mm[name]).volume()) < 1e-4, name
+    # A flat wrench comes from the side of each leg. A socket approached from
+    # the front would hit the diagonals on the right-hand pair.
+    for i, (x, y) in enumerate(post[2:]):
+        dx = -55 if i < 2 else 55
+        tool = tr.creation.box([110, 12, 3]).apply_translation([x + dx, y, 12.5])
+        envelope = manifold(tool) + manifold(wire([x, y, 11], [x, y, 14], 6))
+        for name in ("cage", "mid", "drum", "click", "ratchet"):
+            assert abs((envelope ^ mm[name]).volume()) < 1e-4, (x, y, "spanner", name)
+    # Transfer sleeve sits between pinion and front socket. A 25 mm envelope
+    # passes through the 28 mm hole from the rear before the 3 mm rod seats.
+    for r, lo, hi in [(4, -2, 42.8), (12.48, -2, 16.4)]:
+        guide = manifold(wire([*C, lo], [*C, hi], r))
+        for name in (
+            ("mid", "cage", "drum", "ratchet", "click") if r == 4 else ("mid", "cage")
+        ):
+            assert abs((guide ^ mm[name]).volume()) < 1e-4, name
     # Conservative full-turn cylinders at the winding and transfer shafts.
     # Exclude the stationary axle and its thrust pad from free swept space.
     for p, r, z1, z2 in [
@@ -156,7 +203,9 @@ def check():
             transform=tr.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),
         ).apply_translation([D[0] - 28.25, D[1] - 90, z])
         assert abs((manifold(cord) ^ mm["cage"]).volume()) < 1e-4
-    print("Cage, swept hardware, winding tracks and nut entry paths checked.")
+    print(
+        "Cage, frame, drum insertion, socket access, tool paths and winding tracks checked."
+    )
     for i, (n, k) in enumerate(s.items()):
         for g, l in list(s.items())[i + 1 :]:
             if (
@@ -165,7 +214,10 @@ def check():
                 < 1e-5
             ).any():
                 continue
-            if n.startswith("screw") and g == "nut" + n[5:]:
+            if (n.startswith("screw") and g == "nut" + n[5:]) or (n, g) == (
+                "pin",
+                "bend",
+            ):
                 continue
             v = (mm[n] ^ mm[g]).volume()
             assert abs(v) < 1e-4, ("intersection", n, g, v)
@@ -212,7 +264,7 @@ def check():
             .rotate([0, 0, a])
             .translate([0, -76, 0])
         )
-        for n in ["mid", "base", "post0", "post1", "post3"]:
+        for n in ["mid", "base", "post0", "post1", "cage"]:
             assert (w ^ mm[n]).volume() < 0.0001, (n, a)
 
 
