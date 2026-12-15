@@ -6,7 +6,7 @@ from pathlib import Path
 from sys import argv
 from zipfile import ZipFile, ZIP_DEFLATED
 
-parts = "base mid bridge drum third click ratchet pendulum hook spacer tower sleeve washer bob_keeper escape_wheel driver compound passing_tongue return_leaf gauge".split()
+parts = "base mid cage drum third click ratchet pendulum hook spacer nut_test sleeve washer bob_keeper escape_wheel driver compound passing_tongue return_leaf gauge".split()
 
 
 def export(name):
@@ -42,3 +42,8 @@ if __name__ == "__main__":
             archive.write("parts/" + n + ".stl", n + ".stl")
         for n in ("watch8.scad", "README.md", "engineering.md"):
             archive.write(n, n)
+        if Path("cage-load.png").is_file():
+            archive.write("cage-load.png")
+        for script in ("deflection.py", "plot.py"):
+            if Path("tools", script).is_file():
+                archive.write("tools/" + script)

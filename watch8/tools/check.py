@@ -87,7 +87,7 @@ def check():
     for n, k in m.items():
         assert (
             k.is_volume
-            and len(k.split(only_watertight=False)) == 1
+            and len(k.split(only_watertight=False)) == (2 if n == "nut_test" else 1)
             and k.extents.max() < 251
         ), n
         assert abs(k.bounds[0, 2]) < 0.001
@@ -100,7 +100,7 @@ def check():
     for n, p, z, a, f in [
         ("base", E, -5.8, 0, 0),
         ("mid", E, 10.8, 0, 180),
-        ("bridge", E, 49, 0, 180),
+        ("cage", E, 51, 0, 180),
         ("hook", H, 6, 0, 180),
         ("pendulum", P, -0, -45, 0),
         ("bob_keeper", [0, -76 - 261.65], 6.8, 0, 0),
@@ -113,8 +113,15 @@ def check():
     s["passing_tongue"] = place("passing_tongue", H, 3.2, 15, 90, (0, 1, 0))
     for j, p in enumerate(post):
         s[f"post{j}"] = place("spacer", p, -0.8)
-        if j >= 2:
-            s[f"pillar{j}"] = place("tower", p, 10.8)
+        s[f"screw{j}"] = tr.creation.cylinder(radius=1.5, height=20).apply_translation(
+            [*p, 7.5]
+        )
+        s[f"head{j}"] = tr.creation.cylinder(radius=2.75, height=3).apply_translation(
+            [*p, -4]
+        )
+        s[f"nut{j}"] = tr.creation.cylinder(
+            radius=5.5 / np.sqrt(3), height=4, sections=6
+        ).apply_translation([*p, 14.8 if j >= 2 else 12.8])
     for j, p in enumerate([E, A, B, H, P, C, D]):
         k = j >= 5
         lo, hi = (-3, 9) if not k else [(-3, 47), (7.8, 47.8)][j - 5]
@@ -122,6 +129,34 @@ def check():
             radius=1.5 if k else 0.5, height=hi - lo
         ).apply_translation([*p, (lo + hi) / 2])
     mm = {n: manifold(k) for n, k in s.items()}
+    # Screw threads intentionally occupy the inside of each modelled nut.
+    # Check the complete nut insertion path as one swept solid.
+    for j in range(2, 6):
+        nut = s[f"nut{j}"]
+        swept = tr.convex.convex_hull(
+            np.vstack([nut.vertices, nut.vertices + [(-14 if j < 4 else 14), 0, 0]])
+        )
+        assert abs((manifold(swept) ^ mm["cage"]).volume()) < 1e-4
+    # Conservative full-turn cylinders at the winding and transfer shafts.
+    # Exclude the stationary axle and its thrust pad from free swept space.
+    for p, r, z1, z2 in [
+        (D, 32, 21, 42.2),
+        (D, 31.56, 11.8, 16.0),
+        (C, 12.46, 6, 16.4),
+        (C, 63.4, 4, 6),
+    ]:
+        swept = tr.creation.cylinder(
+            radius=r, height=z2 - z1, sections=128
+        ).apply_translation([*p, (z1 + z2) / 2])
+        assert abs((manifold(swept) ^ mm["cage"]).volume()) < 1e-4
+    for z in (26.6, 33, 40.6):
+        cord = tr.creation.cylinder(
+            radius=0.5,
+            height=180,
+            transform=tr.transformations.rotation_matrix(np.pi / 2, [1, 0, 0]),
+        ).apply_translation([D[0] - 28.25, D[1] - 90, z])
+        assert abs((manifold(cord) ^ mm["cage"]).volume()) < 1e-4
+    print("Cage, swept hardware, winding tracks and nut entry paths checked.")
     for i, (n, k) in enumerate(s.items()):
         for g, l in list(s.items())[i + 1 :]:
             if (
@@ -129,6 +164,8 @@ def check():
                 - np.maximum(k.bounds[0], l.bounds[0])
                 < 1e-5
             ).any():
+                continue
+            if n.startswith("screw") and g == "nut" + n[5:]:
                 continue
             v = (mm[n] ^ mm[g]).volume()
             assert abs(v) < 1e-4, ("intersection", n, g, v)

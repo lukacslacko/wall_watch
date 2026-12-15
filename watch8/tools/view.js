@@ -50,7 +50,7 @@ scene.add(
 const colors = {
   base: 0x344e60,
   mid: 0x607b87,
-  bridge: 0x27485d,
+  cage: 0x27485d,
   pendulum: 0x097c77,
   bob_keeper: 0x15a091,
   hook: 0xd4452a,
@@ -62,7 +62,6 @@ const colors = {
   drum: 0x0e8886,
   click: 0xd63f22,
   spacer: 0x8fa7b1,
-  tower: 0x6d8796,
   washer: 0xa4b1c0,
   sleeve: 0xb2c3cd,
 };
@@ -120,14 +119,14 @@ let [E, A, B, C, D] = centres,
   front = group(scene, 0, 0, 0, 3.2);
 part("base", base);
 part("mid", mid);
-part("bridge", front);
+part("cage", front);
 for (let [j, [x, y]] of posts.entries()) {
   part("spacer", scene, x, y);
-  if (j > 1) part("tower", mid, x, y);
-  let g = j < 2 ? mid : front,
-    z = j < 2 ? 10.8 : 49;
-  rod(g, x, y, z, 3.3, 3.5, S, 6);
-  rod(g, x, y, z + 3.5, 1.5, j < 2 ? 0.55 : 4.5, back);
+  const g = j < 2 ? mid : front;
+  const nut = rod(g, x, y, j < 2 ? 10.8 : 12.8, 5.5 / Math.sqrt(3), 4, S, 6);
+  nut.rotation.z = Math.PI / 6;
+  rod(mid, x, y, -2.5, 1.5, 20, back);
+  rod(base, x, y, -5.5, 2.75, 3, S);
 }
 const p = group(scene, 0, -76),
   hk = group(scene, -29, 30);

@@ -2,9 +2,10 @@
 // Set part, render with F6, export STL. Assembly animation uses 1 swing per loop.
 // The tested lock, nose, leaves, first three meshes and 1 mm pin fits are from wall_watch.scad.
 /* [Display] */
-part = "assembly"; // [assembly,base,mid,bridge,spacer,tower,sleeve,washer,hook,passing tongue,return leaf,escape wheel,driver,compound,third,ratchet,click,drum,pendulum,bob keeper,gauge]
+part = "assembly"; // [assembly,base,mid,cage,nut test,spacer,sleeve,washer,hook,passing tongue,return leaf,escape wheel,driver,compound,third,ratchet,click,drum,pendulum,bob keeper,gauge]
 show_cover = true;
 show_bridge = true;
+show_screws = true;
 show_axles = true;
 show_thread = true;
 use_animation = true;
@@ -28,6 +29,15 @@ nut_flats = 10;       // Measured across opposite flats of an M6 nut
 nut_height = 5.2;     // Maximum thickness of the nuts to be fitted
 nut_fit = 0.45;       // Added across flats; separate from the calibrated axle fits
 loaded_pairs = 1; // [0:1:4]
+
+/* [One-piece cage for six M3 x 20 screws] */
+// Pocket width across flats, pocket height, and the depth of the V stop.
+// Defaults suit a nominal 5.5 mm AF by 4 mm nut. Try part = "nut test".
+nut_slot_af = 5.90;
+nut_slot_h = 4.40;
+nut_stop = 3.30;
+nut_seat = 2.00;
+crossbars = true;
 
 /* [Winding stage] */
 // New, uncalibrated fits for nominal 3 mm solid rod only. Try the gauge first.
@@ -97,7 +107,7 @@ wind_home = meshed(drum_home,18,48,180);
 wheel_back_z = 4;
 mid_front = front_face+cover_h;
 bridge_z = mid_front+32.2;
-bridge_h = 6;
+bridge_h = 8; // Extra stock on the outside only
 gear_z = mid_front+1.0; // 0.8 washer plus 0.2 running gap
 spool_z = gear_z+9.2;
 click_z = spool_z-4.4;
@@ -681,27 +691,73 @@ module tube(d,h) {
         translate([0,0,-eps]) cylinder(d=shaft_bore,h=h+2*eps);
     }
 }
-module tower() {
-    difference() {
-        cylinder(d=12,h=bridge_z-mid_front);
-        translate([0,0,-eps]) cylinder(d=screw_bore,h=bridge_z-mid_front+2*eps);
-    }
+// The front face lies on the bed. The four post ends print last.
+// Local +X points outwards through the side entry of a nut pocket.
+module nut_passage() {
+    w = nut_slot_af;
+    d = nut_stop;
+    seat = nut_seat;
+    // Flat faces of the nut face +/-Y. A V stop centres the leading corner.
+    translate([0,0,seat]) linear_extrude(nut_slot_h)
+        polygon([[-d,0],[-d+w/2*tan(30),-w/2],[10,-w/2],
+                 [10,w/2],[-d+w/2*tan(30),w/2]]);
+    // Allow the screw to project beyond the nylon insert.
+    translate([0,0,-eps]) cylinder(d=screw_bore,h=seat+eps*2,$fn=48);
+    translate([0,0,seat+nut_slot_h-eps]) cylinder(d=4.2,h=3+eps,$fn=48);
+    // Bridge the 5.9 mm opening with two orthogonal ledges at 0.2 mm.
+    at([-screw_bore/2,-w/2],seat-0.2) cube([screw_bore,w,0.2+eps]);
+    at([-screw_bore/2,-screw_bore/2],seat-0.4)
+        cube([screw_bore,screw_bore,0.4+eps]);
+}
+module cage_post() {
+    // The shoulder broadens into the front truss at the bed end.
+    cylinder(r=8,h=bridge_z-mid_front+eps,$fn=64);
+    translate([0,0,bridge_z-mid_front-3])
+        cylinder(r1=8,r2=10,h=3+eps,$fn=64);
 }
 module sleeve() { tube(8,bridge_z-16.4-0.4); }
-module bridge() {
+module cage() {
     difference() {
         union() {
             for(i=[2:5]) {
-                beam(post[i],i<4 ? wind_axis : drum_axis,4.6,bridge_h);
-                at(post[i]) cylinder(d=13,h=bridge_h);
+                at(post[i],mid_front) cage_post();
+                at(post[i],bridge_z) cylinder(d=20,h=bridge_h,$fn=64);
             }
-            beam(wind_axis,drum_axis,5,bridge_h);
-            at(wind_axis,-0.6) cylinder(d=8,h=0.6+eps);
-            for(p=[wind_axis,drum_axis]) at(p) cylinder(d=15,h=bridge_h);
+            translate([0,0,bridge_z]) {
+                for(i=[2:5]) beam(post[i],i<4 ? wind_axis : drum_axis,5.5,bridge_h);
+                // Two triangles keep the sides open for winding.
+                if(crossbars) for(i=[2,3]) beam(post[i],post[i+2],4.5,bridge_h);
+                beam(wind_axis,drum_axis,5.5,bridge_h);
+                at(wind_axis,-0.6) cylinder(d=8,h=0.6+eps);
+                for(p=[wind_axis,drum_axis]) at(p) cylinder(d=16,h=bridge_h);
+            }
         }
-        for(i=[2:5]) at(post[i],-eps) cylinder(d=screw_bore,h=bridge_h+2*eps);
-        // Blind retainers. The axle cannot walk out of either side of the frame.
-        for(p=[wind_axis,drum_axis]) at(p,-0.6-eps) cylinder(d=shaft_socket,h=5.8+eps);
+        for(i=[2:5]) at(post[i],mid_front) rotate([0,0,i<4 ? 180 : 0]) nut_passage();
+        // Retain both original bearing faces and both blind-hole bottoms.
+        for(p=[wind_axis,drum_axis]) at(p,bridge_z-0.6-eps)
+            cylinder(d=shaft_socket,h=5.8+eps);
+    }
+}
+// Short end of a post with the same bed orientation and pocket. The extra
+// cylinder simulates the 13.3 mm grip, rounded up to 13.4 for the test only.
+module nut_test() {
+    translate([0,0,12]) rotate([180,0,0]) difference() {
+        cylinder(r=8,h=12,$fn=64);
+        nut_passage();
+    }
+    at([0,16]) difference() {
+        cylinder(d=10,h=13.4,$fn=64);
+        translate([0,0,-eps]) cylinder(d=screw_bore,h=13.4+2*eps,$fn=48);
+    }
+}
+module frame_screws() {
+    for(i=[0:5]) at(post[i]) {
+        color("silver") at([0,0],back_face-base_h+3.3)
+            cylinder(d=3,h=20,$fn=30);
+        color("#869baa") at([0,0],back_face-base_h+0.3)
+            cylinder(d=5.5,h=3,$fn=36);
+        color("#8191a4") at([0,0],mid_front+(i<2 ? 0 : nut_seat))
+            rotate([0,0,30]) hexagon(5.5,4);
     }
 }
 // Diameters increase from the chamfered end. All five holes are through.
@@ -754,11 +810,10 @@ module assembly() {
         at(wind_axis,7.8) cylinder(d=3,h=40);
     }
     if(show_cover) color("#7995A6") render() frame(true);
-    if(show_bridge) color("#56778B") {
-        for(i=[2:5]) at(post[i],mid_front) tower();
-        translate([0,0,bridge_z]) render() bridge();
-    }
+    if(show_bridge) color("#56778B") render() cage();
+    if(show_screws && show_cover && show_bridge) frame_screws();
 }
+assert(nut_seat>=1.6 && nut_slot_af>screw_bore && nut_stop>screw_bore/2);
 assert(release_lift>unlock_lift,"Tongue releases before pallet clears the tooth");
 assert(return_width<rotor_h && return_t<2 && endshake>0);
 if(show_measurements)
@@ -775,8 +830,8 @@ if(show_measurements)
 if(part=="assembly") assembly();
 else if(part=="base") translate([0,0,base_h-back_face]) frame(false);
 else if(part=="mid") translate([0,0,mid_front]) rotate([180,0,0]) frame(true);
-else if(part=="bridge") translate([0,0,bridge_h]) rotate([180,0,0]) bridge();
-else if(part=="tower") tower();
+else if(part=="cage") translate([0,0,bridge_z+bridge_h]) rotate([180,0,0]) cage();
+else if(part=="nut test") nut_test();
 else if(part=="sleeve") sleeve();
 else if(part=="washer") tube(8,0.8);
 else if(part=="third") third();
@@ -794,6 +849,3 @@ else if(part=="compound") compound();
 else if(part=="pendulum") rotate([0,0,45]) pendulum();
 else if(part=="bob keeper") translate([0,-(bob_y(0)+bob_y(3))/2,0]) keeper();
 else assert(false,str("Unknown part: ",part));
-
-
-

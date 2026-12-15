@@ -23,7 +23,7 @@ g = {
     for n, z, a, f in [
         ("base", -5.8, 0, 0),
         ("mid", 10.8, 0, 180),
-        ("bridge", 49, 0, 180),
+        ("cage", 51, 0, 180),
         ("pendulum", 0, -45, 0),
         ("bob_keeper", 0, 0, 0),
         ("hook", 6, 0, 180),
@@ -37,7 +37,6 @@ g = {
         ("washer", 10.8, 0, 0),
         ("sleeve", 16.6, 0, 0),
         ("spacer", -0.8, 0, 0),
-        ("tower", 10.8, 0, 0),
     ]
 }
 mo = json.loads(open("motion.echo").readlines()[-1][6:])
