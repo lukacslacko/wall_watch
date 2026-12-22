@@ -2,6 +2,8 @@
 
 **[Open the interactive Watch 8 viewer](https://lukacslacko.github.io/wall_watch/)**
 
+**[Watch 9 prototype: dial, moon, sunrise and sunset, calendar and two alarms](watch9/README.md)**
+
 **[Watch 8 prototype and build instructions](watch8/README.md)** · [560∶1 CAD](watch8/watch8.scad) · [Energy and motion checks](watch8/engineering.md)
 
 The instructions below describe the working 210∶1 watch 7. Its files are unchanged.
