@@ -237,7 +237,7 @@ if(part=="leap_stop") drop(60.45) leap_stop();
 if(part=="moon_disc") drop(pl_e[0]) moon_disc();
 if(part=="moon_spots") linear_extrude(0.4) moon_ink();
 if(part=="week_star") drop(pl_e[0]) week_star();
-if(part=="detents") for(k=[0:2]) translate(k==1 ? [-150,-20] : [0,0]) drop(pl_e[0]) detent(k);
+if(part=="detents") for(k=[0:2]) translate(k==1 ? [-150,20] : [0,0]) drop(detent_z(k)) detent(k);
 if(part=="mask") drop(57.8) mask();
 if(part=="index_finger") drop(60.4) index_finger();
 if(part=="runner") face_down(pl_c[0]-0.25) runner();

@@ -18,7 +18,8 @@ PARTS = [n for n in ONE if n != "assembly"]
 TESTED = {"escape_wheel": "escape wheel", "driver": "driver", "compound": "compound", "hook": "hook",
           "passing_tongue": "passing tongue", "return_leaf": "return leaf", "pendulum": "pendulum",
           "bob_keeper": "bob keeper", "click": "click"}
-MANY = {"dial_ink", "calendar_ink", "numeral_ink", "moon_spots", "detents"}      # several islands by nature
+MANY = {"dial_ink", "calendar_ink", "numeral_ink"}      # many islands by nature
+COUNT = {"moon_spots": 2, "detents": 3}                 # loose pieces on one plate
 # Known small footprints: supports or a narrow side on the bed, see README.
 ASKEW = {"hook", "passing_tongue", "return_leaf"}
 OUT = Path("parts")
@@ -37,7 +38,7 @@ def export(name):
     first = man.slice(0.1).area() / max(man.slice(z).area() for z in np.linspace(0.1, size[2] - 0.05, 12))
     if first < 0.25 and name not in ASKEW:
         bad.append(f"only {first:.0%} on the bed")
-    if bodies != 1 and name not in MANY:
+    if bodies != COUNT.get(name, 1) and name not in MANY:
         bad.append(f"{bodies} separate bodies")
     if max(size) > 256:
         bad.append("too large")

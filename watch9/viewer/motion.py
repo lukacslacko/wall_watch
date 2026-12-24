@@ -110,14 +110,12 @@ def clear(part, d, wall, top=9.0):
 def detents(_):
     """Shift of each spring nose, away from its wheel, over one tooth."""
     out = {}
-    for name, wheel, c, n, sg, root, nose, r in (("detent0", "week_star", O + SUB * u(150), 7, -1, [-94, 8], SUB * u(150) + 23.4 * u(203), 5.5),
-                                                 ("detent1", "moon_disc", M, 59, -1, [69.7, 66.3], None, 3),
-                                                 ("detent2", "year_ring", O, 366, 1, [-95, 24], None, 3)):
-        d, w = put(sec(name, 58.4), O), put(sec(wheel, 58.4), c)
-        if nose is None:                                        # the point of the part nearest its wheel's teeth
-            xy = np.array(d.exterior.coords) - c
-            k = np.argmin(np.hypot(*xy.T)) if name == "detent1" else np.argmax(np.hypot(*xy.T))
-            nose = xy[k] + c - O
+    for name, wheel, z, c, n, sg, root, r in (("detent0", "week_star", 60.0, O + SUB * u(150), 7, -1, [-94, 8], 5),
+                                              ("detent1", "moon_disc", 58.4, M, 59, -1, [69.7, 66.3], 3),
+                                              ("detent2", "year_ring", 58.4, O, 366, 1, [-95, 24], 3)):
+        d, w = put(sec(name, z), O), put(sec(wheel, z), c)
+        xy = np.array(d.exterior.coords) - c                    # nose: the point of the part nearest its wheel's teeth
+        nose = xy[(np.argmax if name == "detent2" else np.argmin)(np.hypot(*xy.T))] + c - O
         away = (O + nose - c) / np.hypot(*(O + nose - c)) * (1 if name != "detent2" else -1)
         tip = d.intersection(af.translate(Polygon(np.array([u(t) * r for t in range(0, 360, 10)])), *(O + nose)))
         near = w.intersection(tip.buffer(20))

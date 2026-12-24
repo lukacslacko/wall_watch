@@ -127,14 +127,22 @@ module moon_disc() difference() {
 module saw_moon() mirror([0,1]) saw_out(moon_n,moon_r-2.4,moon_r);
 module saw_out(n,r0,r1) for(i=[0:n-1]) rotate(360/n*i) polygon([(r0-1)*dir(0),r1*dir(0),r1*dir(0.12*360/n),r0*dir(0.86*360/n),(r0-1)*dir(360/n)]);
 
-// Pushed clockwise by the finger on the rewind wheel once a day.
+// Weekday star in two levels. The finger on the rewind wheel pushes the large star clockwise once a
+// day, for a good half of the step. The snap star in front of it carries the spring, which does the rest.
+// Its flanks slope 35 degrees everywhere, enough to slide on whatever the friction.
 star7 = 25.6;
 module star_outline() offset(0.8) offset(-0.8) difference() { circle(r=star7);
     for(i=[0:6]) rotate(280+360/7*(i+0.5)) translate([star7+3.5,0]) circle(r=9.4); }
+snap_z = [59.0,61.2];            // between the finger and the dial
+snap_r = 8; snap_slope = 35;     // radius of the valleys
+function snap_at(t) = snap_r*exp(tan(snap_slope)*t*PI/180);     // t degrees from a valley
+module snap_outline() rotate(week_nose) offset(0.4) offset(-0.4) polygon([for(i=[0:6]) each concat(
+    [for(k=[0:7]) snap_at(180/7*k/8)*dir(360/7*i+180/7*k/8)],[for(k=[8:-1:1]) snap_at(180/7*k/8)*dir(360/7*(i+1)-180/7*k/8)])]);
 module week_star() difference() {
     union() {
-        slab([pl_e[0],e1[1]+0.2]) star_outline();
-        for(i=[1:4]) slab([e1[1]+0.2-eps,e1[1]+0.2+0.25*i]) offset(delta=-0.28*i) star_outline();   // lead-in for the detent
+        slab([pl_e[0],snap_z[0]]) star_outline();
+        slab([snap_z[0]-eps,snap_z[1]-0.8]) snap_outline();
+        for(i=[1:4]) slab([snap_z[1]-0.8-eps,snap_z[1]-0.8+0.2*i]) offset(delta=-0.35*i) snap_outline();   // lead-in for the spring
         tube(0,4,pl_e[0],dial_z+dial_h+3.4);
     }
     translate([0,0,pl_e[0]]) rod(rod_bore,20);
@@ -156,13 +164,24 @@ module index_finger() { slab([e3[0],e3[1]-0.05]) hull() { translate(96.3*dir(ind
 /* Three detents plug into the back of the dial. Positions relative to O. */
 Dw = D7-O; Dm = M-O;
 det_root = [[-94,8],[69.7,66.3],[-95,24]];
+det_z = [snap_z[0]+0.6,pl_e[0],pl_e[0]];
+// The weekday spring is a long blade that passes the snap star at a tangent and trails its turn.
+// Drawn free: the nose stands week_preload deeper than the valley, so the spring always presses.
+week_blade = 1.8; week_preload = 1.2; week_tip = 1.2; week_off = 10.3;
+week_run = heading(det_root[0],Dw)+asin(week_off/norm(Dw-det_root[0]));      // direction of the blade
+week_nose = week_run+90;                                                     // direction of the nose from the star
+module week_spring() { foot = Dw+week_off*dir(week_nose);
+    rib(det_root[0],foot+3*dir(week_run),week_blade);
+    hull() { translate(Dw+(snap_r+week_tip/cos(snap_slope)-week_preload)*dir(week_nose)) circle(r=week_tip,$fn=40);
+        for(s=[-2.8,2.8]) translate(foot+s*dir(week_run)) circle(d=week_blade,$fn=24); } }
 det_peg = [[[-94,8],[-94,0]],[[69.7,66.3],[62.5,71.5]],[[-94,24],[-90,31]]];
+function detent_z(k) = det_z[k];         // underside, on the bed
 module detent(k) {
-    slab([pl_e[0],e1[1]]) {
-        if(k==0) { nose = Dw+23.4*dir(203); translate(nose) circle(r=4.5); rib(det_root[0],nose,1.0); }
+    slab(k==0 ? [det_z[0],snap_z[1]] : [pl_e[0],e1[1]]) {
+        if(k==0) week_spring();
         if(k==1) { translate(Dm) rotate(moon_hold) outer_nose(); strut(det_root[1],Dm+turn2([30.4,1.4],moon_hold),0.8); }
         if(k==2) { rotate(ring_hold) inner_nose(); strut(det_root[2],turn2([106.6,-1.2],ring_hold),0.8); }
     }
-    slab([pl_e[0],dial_z-0.1]) rib(det_peg[k][0],det_peg[k][1],5);
+    slab([det_z[k],dial_z-0.1]) rib(det_peg[k][0],det_peg[k][1],5);
     for(p=det_peg[k]) at(p,dial_z-0.2) cylinder(d=2.1,h=1.7,$fn=24);
 }

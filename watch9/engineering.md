@@ -29,6 +29,10 @@ One hour on a 24 h alarm dial is 15°. When a notch comes round, its lever drops
 
 The ring has 366 steps. A lever lifted by a snail for 24 h drops at midnight. It carries two separate blades. The rear one pushes the ordinary teeth, and a fixed mask lets it take only the last step. The front one swings back 2.6 steps and meets nothing but the inward tooth of the leap star, which stands there at the end of February in three years out of four and gives two steps. A fixed finger turns the star 70° each October and a snap spring completes the quarter turn.
 
+## Weekday
+
+The finger on the rewind day wheel pushes the large star past the half way point. A 41 mm blade then presses a round nose into the next valley of the small star in front of it. The flanks of that star slope 35° everywhere, so the nose slides down them up to a friction of 0.7. The blade runs at a tangent and trails the usual, clockwise turn. `tools/week_test.py` bends the exported shapes against each other, with PLA at 2800 N/mm² and friction on the nose and the rod.
+
 ## Sun
 
 Two cams turn once a year and hold sunrise and sunset for Zurich. The lever moves them 15° round the 24 h axis. The cam profiles include the small roll this causes. Read back from the finished outlines, the error is at most 7.4 min (rms 1.6) for sunrise and 5.4 min (rms 2.1) for sunset.
@@ -48,6 +52,7 @@ Two cams turn once a year and hold sunrise and sunset for Zurich. The lever move
 | Yearly turn of the leap star | finger alone gives 70°, the spring takes over from 45° |
 | Eight years of dates | right with the lifted nose off by −1.1 to +0.6 mm |
 | Assembly in the order of the README, every part slid on from the front | nothing blocks |
-| Weekday step | star is pushed 37° of 51°, the detent does the rest |
+| Weekday step | the finger pushes the star 37° of 51°, the spring does the rest |
+| Weekday spring | bends 1.2 to 3.8 mm with 0.1 to 0.4 N, 0.6 % strain at the root. It has 2.2 times the torque it needs at a friction of 0.35, 4 times at 0.25 |
 
-**Not covered:** spring forces of the detents, pawl blade and clicks, friction in the dial works, creep of PLA under load, the sound of the bars, fitting the stop rods, cords and bars, which go in from the side, and anything that depends on print quality.
+**Not covered:** spring forces of the date and moon detents, pawl blade and clicks, friction in the dial works, creep of PLA under load, the sound of the bars, fitting the stop rods, cords and bars, which go in from the side, and anything that depends on print quality.

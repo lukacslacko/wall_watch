@@ -81,7 +81,7 @@ You can reuse the **escape_wheel, driver, compound, passing_tongue, return_leaf,
 
 ## Simulation
 
-`viewer/` makes one offline web page of the running clock, with every printed piece at its real shape and place.
+**[Open the simulation](https://lukacslacko.github.io/wall_watch/watch9/)**. `viewer/` makes this one offline web page of the running clock, with every printed piece at its real shape and place.
 
 ```
 python viewer/pack.py              # pieces and motion from the CAD files, needs OpenSCAD

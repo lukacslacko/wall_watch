@@ -61,10 +61,10 @@ export const GROUPS = [
     ["ring_pawl", "Date pawl", "red", -1, "brass", 10.2, "Pushes the year ring one tooth on."],
     ["mask", "Pawl mask", "ochre", -1, "steel", 10.8, "Keeps the pawl off the ring until the last tooth of the stroke."],
     ["index_finger", "Leap star peg", "red", -1, "brass", 10.8, "Turns the leap star early in October."],
-    ["detent0", "Weekday spring", "ochre", -1, "steel", 10.8, "Holds the weekday star. As drawn this spring is too stiff to let the star pass, so it still needs a redesign."],
+    ["detent0", "Weekday spring", "ochre", -1, "steel", 10.8, "Rides on the small star. It finishes each weekday step and holds it until the next."],
     ["detent1", "Moon spring", "ochre", -1, "steel", 10.8, "Holds the moon disc."],
     ["detent2", "Date spring", "ochre", -1, "steel", 10.8, "Holds the year ring."],
-    ["week_star", "Weekday star", "olive", -1, "brass", 10.4, "Seven arms, one step around midnight."],
+    ["week_star", "Weekday star", "olive", -1, "brass", 10.4, "The finger pushes its large arms around midnight. The spring works on the small star in front."],
   ]],
   ["alarm", "Alarms and chime", [
     ["minute_saw", "Minute saw", "copper", 1, "brass", 7.2, "25 teeth. Lifts and drops the alarm levers once a minute."],

@@ -49,7 +49,7 @@ class App {
       { title: "The escapement in slow motion", say: "The hook holds the wheel. The pendulum frees it once in every full swing and gets a push.", speed: 0.1, cam: { p: [-120, 20, 250], t: [6, 6, 5] }, look: { groups: { hide: ["face", "works", "sun", "calendar", "alarm"], ghost: ["frame"] }, s: { hide: ["cords", "main_weight", "alarm_weight", "collars"] } }, go() {} },
       { title: "Midnight, the date changes", say: "The snail lifts the teal lever all day. At midnight it drops and moves date and moon one tooth on.", speed: 60, cam: { p: [190, 190, 420], t: [72, 185, 58] }, look: show("Calendar"), go() { at(y, 5, 20, 23, 56, 0); } },
       { title: "28 February in a common year", say: "The leap star lets the lever push the ring two teeth, so 29 February is skipped.", speed: 60, cam: { p: [150, 190, 480], t: [60, 190, 58] }, look: show("Calendar"), go() { const l = y + (y % 4 === 3 ? 2 : 1); at(l, 1, 28, 23, 56, 0); } },
-      { title: "The weekday steps", say: "A finger on the day wheel pushes the green star, slowly, around midnight.", speed: 600, cam: { p: [-130, 180, 400], t: [-55, 180, 58] }, look: show("Calendar"), go() { at(y, 5, 20, 23, 0, 0); } },
+      { title: "The weekday steps", say: "A finger on the day wheel slowly pushes the green star around midnight. Half way, the spring snaps it on.", speed: 600, cam: { p: [-130, 180, 400], t: [-55, 180, 58] }, look: show("Calendar"), go() { at(y, 5, 20, 23, 0, 0); } },
       { title: "October, the leap star turns", say: "Once a year the ring carries the star past a fixed peg, which turns it by a quarter.", speed: 86400, cam: { p: [-150, 100, 380], t: [-78, 118, 60] }, look: show("Calendar"), go() { at(y, 8, 24, 12, 0, 0); } },
       { title: "The wake alarm rings", say: "Both hammers strike once a minute until you push the red handle.", speed: 10, cam: { p: [230, 20, 470], t: [42, 95, 25] }, look: show("Alarms"), sound: true, go() { at(y, 5, 21, Math.floor(c.wakeAt), (c.wakeAt % 1) * 60, 5); } },
       { title: "Winding stops the rewind alarm", say: "Only the low bar rings. The weight comes up and lifts the blue handle.", speed: 10, cam: { p: [-260, -20, 760], t: [-20, 30, 25] }, look: PRESETS[0], sound: true, go() { at(y, 5, 21, Math.floor(c.rewindAt), (c.rewindAt % 1) * 60 + 1, 10); c.drop = 700; c.autoWind = true; setTimeout(() => (c.winding = true), 5000); } },
@@ -87,10 +87,10 @@ class App {
   // ---- hands on the clock
   pick(e) {
     const r = (this.ray ??= new T.Raycaster()), v = this.view, p = new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); r.setFromCamera(p, v.camera);
-    const hit = r.intersectObjects(v.model.meshes.filter((m) => m.userData.piece.node.visible && m.layers.mask & 1), false)[0]; return hit ? hit.object.userData.piece : null;
+    const hit = r.intersectObjects(v.model.meshes.filter((m) => m.userData.piece.node.visible && m.layers.mask & 1), false)[0]; this.grabZ = hit?.point.z; return hit ? hit.object.userData.piece : null;
   }
-  angle(e, id) { // pointer angle around the axis of a piece, on a plane parallel to the dial
-    const n = this.view.model.n[id], q = n.getWorldPosition(new T.Vector3()); q.z += 65; const r = (this.ray ??= new T.Raycaster()), o = new T.Vector3(); r.setFromCamera(new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), this.view.camera);
+  angle(e, id, z) { // pointer angle around the axis of a piece, on a plane parallel to the dial at the height it was grabbed
+    const n = this.view.model.n[id], q = n.getWorldPosition(new T.Vector3()); q.z = z; const r = (this.ray ??= new T.Raycaster()), o = new T.Vector3(); r.setFromCamera(new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), this.view.camera);
     if (!r.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -q.z), o)) return 0; return (-Math.atan2(o.y - q.y, o.x - q.x) * 180) / Math.PI; // clockwise
   }
   stepBy(id, n) { // n clicks clockwise
@@ -111,13 +111,13 @@ class App {
     const el = this.view.canvas, C = this.view.controls; let down = null, hov = 0;
     el.addEventListener("pointerdown", (e) => {
       if (e.button) return; const P = this.pick(e), s = P && SETTERS[P.id]; down = { x: e.clientX, y: e.clientY, P, moved: 0 }; this.view.flight = null;
-      if (s?.[1] && this.apart < 0.02) { C.enabled = false; el.setPointerCapture(e.pointerId); down.a = this.angle(e, P.id); down.acc = 0; el.style.cursor = "grabbing"; }
+      if (s?.[1] && this.apart < 0.02) { C.enabled = false; el.setPointerCapture(e.pointerId); down.z = this.grabZ; down.a = this.angle(e, P.id, down.z); down.acc = 0; el.style.cursor = "grabbing"; }
       this.ui.hint(null);
     }, true);
     el.addEventListener("pointermove", (e) => {
       if (down) {
         down.moved = Math.max(down.moved, Math.hypot(e.clientX - down.x, e.clientY - down.y));
-        if (down.a !== undefined && down.moved > 3) { const a = this.angle(e, down.P.id), st = SETTERS[down.P.id][1]; down.acc += mod(a - down.a + 180, 360) - 180; down.a = a; const n = Math.trunc(down.acc / st); if (n) { down.acc -= n * st; this.stepBy(down.P.id, n); } }
+        if (down.a !== undefined && down.moved > 3) { const a = this.angle(e, down.P.id, down.z), st = SETTERS[down.P.id][1]; down.acc += mod(a - down.a + 180, 360) - 180; down.a = a; const n = Math.abs(down.acc / st) > 0.6 ? Math.round(down.acc / st) : 0; if (n) { down.acc -= n * st; this.stepBy(down.P.id, n); } }
         return;
       }
       if (e.pointerType !== "mouse" || performance.now() - hov < 70) return; hov = performance.now(); const P = this.pick(e), s = P && SETTERS[P.id]; el.style.cursor = s ? (s[1] ? "grab" : "pointer") : P ? "pointer" : "";
@@ -132,6 +132,7 @@ class App {
   tick(t) {
     requestAnimationFrame((x) => this.tick(x)); if (this.stop) return;
     const raw = (t - this.last) / 1000, dt = clamp(raw, 0, 0.1); this.last = t; const c = this.clock, v = this.view, wasBusy = this.busy;
+    if (this.pend) { this.rescale(this.pend); this.pend = 0; } // before drawing, as a new size clears the canvas
     const run = this.running, dh = run ? (dt * this.speed) / 3600 : 0; const cyc0 = c.train * 3528;
     c.advance(dh, dt); const sig = [c.drop, c.alarmDrop, c.lev.wake, c.lev.rewind, c.latch.wake, c.latch.rewind, c.ham.lo, c.ham.hi, c.push.wake, c.push.rewind, c.kShown, c.summerPos, c.amp].map((x) => Math.round(x * 2000)).join(), settling = sig !== this.sig; this.sig = sig;
     if (run && this.speed < 5 && c.running && this.sound.on) { const p = mod(cyc0, 1), q = p + dh * 3528; for (const k of [0.3, 0.8]) if ((p < k && q >= k) || q >= k + 1) this.sound.tick(k > 0.5); }
@@ -141,13 +142,13 @@ class App {
     if (this.want && v.pipe.n >= 120) { const f = this.want; this.want = null; v.canvas.toBlob(f, "image/png"); }
     // keep it fluid: fewer pixels while things move, all of them for a still
     if (this.busy) {
-      if (this.back) { this.rescale(this.back); this.back = 0; this.slow = 0; this.avg = 0.018; }
+      if (this.back) { this.pend = this.back; this.back = 0; this.slow = 0; this.avg = 0.018; }
       else if (drew && wasBusy && raw < 0.25) {
         this.avg = (this.avg ?? 0.016) * 0.94 + raw * 0.06; this.slow++;
-        if (this.slow > 45 && this.avg > 0.0225 && this.scale > 0.5) { this.rescale(Math.max(0.5, this.scale * 0.84)); this.slow = 0; }
-        else if (this.slow > 900 && this.avg < 0.0172 && this.scale < 0.9) { this.rescale(this.scale / 0.92); this.slow = 0; }
+        if (this.slow > 45 && this.avg > 0.0225 && this.scale > 0.5) { this.pend = Math.max(0.5, this.scale * 0.84); this.slow = 0; }
+        else if (this.slow > 900 && this.avg < 0.0172 && this.scale < 0.9) { this.pend = this.scale / 0.92; this.slow = 0; }
       }
-    } else if (this.scale < 1 && v.still > 12) { this.back = this.scale; this.rescale(1); }
+    } else if (this.scale < 1 && v.still > 12) { this.back = this.scale; this.pend = 1; }
   }
 }
 (async () => {
