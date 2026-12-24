@@ -93,7 +93,7 @@ The five springs and the two moon spots are each one file with all of them on a 
 | M3 × 12 | 2, pendulum keeper |
 | M3 nuts | 26 |
 | M6 nuts | 9: four in the bob, one each in the rating clip, sunrise arm, sunset arm, anchor and hammer |
-| M10 nuts | 6: five in the cup of click_arm, one in the stop handle |
+| M10 nuts | 9: four in each cup of click_arm, one in the stop handle |
 | Wall screws | 6 × M4 |
 | Weights | 1.5 kg, at most 28 mm deep. A 50 × 20 × 190 mm steel bar is right. 100 to 150 g for the alarm. |
 | Cord | Thin, low stretch, under 1 mm. A 30 mm washer sits above the main weight. |
@@ -113,7 +113,7 @@ The five springs and the two moon spots are each one file with all of them on a 
 8. **Works plate.** Press the five runners and the rods into works_plate: 39.5 mm for the alarm, 30 mm for weekday and moon, 20 mm for motion_wheel, 17 mm for date_idler, 11 mm for the alarm lever, 8.4 mm for click_arm, 8 mm for the latch. The 28 and 17.4 mm steel pins carry the month wheel and the month star. Press nuts into the three pockets behind it. Lower it over the tubes and screw it down with seven M3 × 35.
 9. **Alarm.** Push the minute saw through the plate onto the dogs of the third wheel. Glue the pegs into the lever. Pin notch plate, bump plate and spindle together. Fit latch, notch disc and lever with its collar. The notch disc goes on a quarter turn away from its place, so that it clears the latch, and is then turned back. Hook the stop rod on behind the plate and secure it with a collar.
 10. **Set everything to midnight, 1 January.**
-    1. Put click_arm with its five nuts on its rod, then month_star with a cap and month_wheel. The small holes in both month wheels face each other.
+    1. Put click_arm with its eight nuts on its rod, then month_star with a cap and month_wheel. The small holes in both month wheels face each other.
     2. Turn the minute tube until its flats are upright. Add sun_idler, motion_wheel, the year ring, hour_wheel, day_wheel, sun_ring and sun_wheel, in this order, so that **all flats are upright**. Hold click_arm aside while the ring goes on. The odd peg of the ring, the one not evenly spaced, is just above 2 o'clock. The date finger of day_wheel points at the 25 minute rod. The holes in the cams point at the upper rod.
     3. Turn the minute tube **two hours forward**, which takes the midnight fingers out of the way.
     4. Slide sleeve_saw on the 25 minute rod. Add date_idler with its collar. Pin and glue date_fingers to date_star and slide them on with the hole in front pointing **straight up**, then sleeve_date. One tooth off is one day off.
@@ -128,7 +128,7 @@ The five springs and the two moon spots are each one file with all of them on a 
 ## Know before you build
 
 - **Nothing here except the escapement and ratchet has been tried in plastic.** Friction is an estimate, and the 1.5 kg follows from it. Start with the dial off, let the bare movement run, then add one function at a time.
-- **The month end is the delicate moment.** Five nuts have to pull the ring, both digit discs and the month hand along. By calculation they have 2.6 times the force they need at normal friction and 1.7 times with sticky plastic. If the ring stops halfway, grease the edge and check that every disc spins freely.
+- **The month end is the delicate moment.** Eight nuts have to pull the ring, both digit discs and the month hand along. By calculation they have at least 3.6 times the force they need at normal friction and 2.4 times with sticky plastic. If the ring stops halfway, grease the edge and check that every disc spins freely. If it runs past the 1st, turn it back by hand and use less grease.
 - The digits may stand up to 7° off centre in their windows if the arbors sit 0.2 mm out of place.
 - The date changes between about 23:50 and 0:20, not in an instant. The weekday hand takes from about 23:10 to 0:50. The jump past missing days is sudden.
 - Sunrise and sunset are right to about 2 minutes on average and 8 at worst. Print play adds to that.
@@ -143,7 +143,7 @@ The five springs and the two moon spots are each one file with all of them on a 
 ```sh
 python -m pip install numpy scipy trimesh manifold3d shapely matplotlib pillow
 python tools/build.py      # export and check all parts, write print.zip
-python tools/test.py       # all checks, about a minute
+python tools/test.py       # all checks, about a minute and a half
 python tools/weight.py     # weight and amplitude
 python tools/sun.py        # new sun cams, for example for another town
 python tools/seasons.py    # season picture

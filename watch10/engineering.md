@@ -19,17 +19,21 @@ The **year ring** has 12 × 31 = 372 places. It carries the season picture and t
 
 ## Short months
 
-Each month has 31 places on the ring, so five months have places that do not exist. The edge of the ring is a track for a lever with five M10 nuts. In an ordinary notch the lever only holds the ring. Through a short month the track climbs, and behind the last real day it falls steeply across the missing places. When the finger pushes past the 28th or 30th, the weight takes over and slides the ring to the 1st.
+Each month has 31 places on the ring, so five months have places that do not exist. The edge of the ring is a track for a lever with eight M10 nuts. In an ordinary notch the lever only holds the ring. Through a short month the track climbs, and behind the last real day it falls steeply across the missing places. When the finger pushes past the 28th or 30th, the weight takes over and slides the ring to the 1st. The notch waiting there is steeper than the others (40°, and 52° for 1 March after the longest drop, instead of 35°), so the ring stops in it.
 
 The ring then has to turn the date wheel, both digit discs and the month hand. Torque available divided by torque needed:
 
 | Friction | Finger, largest force | At the minute hand | Slide to 1 May | Slide to 1 March |
 |---:|---:|---:|---:|---:|
-| 0.15 | 1.9 N | 3.4 Nmm | 5.8 | 4.2 |
-| 0.25 | 2.5 N | 4.5 Nmm | 3.7 | 2.6 |
-| 0.35 | 3.2 N | 5.9 Nmm | 2.5 | 1.7 |
+| 0.15 | 2.9 N | 5.4 Nmm | 8.1 | 5.9 |
+| 0.25 | 3.9 N | 7.1 Nmm | 5.1 | 3.6 |
+| 0.35 | 5.1 N | 9.3 Nmm | 3.4 | 2.4 |
 
 The minute hand has about 230 Nmm to give at 1.5 kg.
+
+`tools/slide_test.py` follows the drop itself, with the masses of all moving parts, friction and bounce. The ring reaches the 1st in about 0.04 s in a 30 day month and 0.12 s in February, at up to 0.1 m/s along the rim, and overshoots by at most 0.1 step. Only on 1 March, with almost no friction (0.05) and a contact that gives back 85 % of the speed, does it stop between two days. Greased plastic should be far from that.
+
+**Why there is no extra weight that pulls the ring.** It would need winding only every year or two and would help the ring to start. But it also pulls on after the 1st. In the simulation even 20 g could make the ring outrun the lever at low friction and run several days past 1 March. A heavier lever helps only where help is needed, and the main weight lifts it again during the month.
 
 ## Leap year
 
@@ -67,6 +71,7 @@ The sun cams were computed again for 372 places. Read back from the finished out
 | 28 February and 30 April with an arbor 0.2 mm off, a finger 0.25 mm long or short, or the nose 0.3 mm high or low | always the right date, digits within 7° |
 | Ring turned by hand through the year, forward and back | every date right |
 | Forces of finger and click | table above. The torque of the click agrees with its virtual work |
+| Drop to 1 May and 1 March, 30 combinations of friction 0.05 to 0.35 and bounce | rests on the 1st, except in the one case above |
 | Five springs | table above |
 | Backlash of all 15 gear pairs, rolled through a tooth | 0.16 to 0.30 mm, even both ways |
 | Alarm: start time, saw stroke, anchor, silence, latch, release | starts within 1 min, one tooth a minute |
@@ -74,4 +79,4 @@ The sun cams were computed again for 372 places. Read back from the finished out
 
 The heads of the four roller screws were checked separately in the same six states and touch nothing.
 
-**Not covered:** real friction, creep of the springs and of PLA under load, how fast and how loudly the ring drops, the sound of the bar, fitting stop rod, cords and bar, which go in from the side, and anything that depends on print quality.
+**Not covered:** real friction, creep of the springs and of PLA under load, how loud the drop is, how bouncy the real contact is, the sound of the bar, fitting stop rod, cords and bar, which go in from the side, and anything that depends on print quality.

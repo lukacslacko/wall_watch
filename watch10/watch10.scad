@@ -25,6 +25,7 @@ show_dial = true;
 show_works = true;
 show_frames = true;
 weight_drop = 60;  // [0:1000] 0 is fully wound
+click_up = 0;      // [0:0.5] lifts the weighted click as in the middle of the push at midnight
 paper = "#dfe8ee"; // colour of the season picture, see tools/render.py
 only = "";        // name of one installed piece, for the checks
 
@@ -97,7 +98,7 @@ module works_view() {
         piece("sunrise_arm","#e39a3b") rotate(k_sun+arm_rise) sunrise_arm(); }
     at(O) rotate(ring) { piece("year_ring","#7995A6") year_ring(); piece("season_ring","#efe6d2") season_ring(); piece("season_paper",paper) season_paper(); }
     piece("rollers","#d9b25f") at(O) for(p=roll_points()) at(p) roller();
-    piece("click_arm","#c4553f") at(O+click_p) rotate(click_at(edge(slot))) click_arm();
+    piece("click_arm","#c4553f") at(O+click_p) rotate(click_at(edge(slot+click_up))) click_arm();
     piece("date_star","#B9793F") at(Cx) rotate(date_a) date_star();
     piece("date_fingers","#D3A35E") at(Cx) rotate(date_a) date_fingers();
     piece("date_idler","#C98B4B") at(Q) rotate(slot*step31*32/28) date_idler();

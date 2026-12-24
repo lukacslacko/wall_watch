@@ -34,7 +34,8 @@ CLICK = O + EDGE0 * d(NOSE) - 22 * d(NOSE + 90)
 MU = 0.3
 LASH = 0.12                              # play between date wheel and year ring each way, in days, see gear_test.py
 LEAVES = 0.65                            # the finger pushes the ring at least this many steps, play taken off
-NUTS = 5 * 11.6e-3                       # kg, M10 nuts in the cup
+NUTS = 8 * 11.6e-3                       # kg, M10 nuts in the two cups
+CUP = np.array([16.55, -171.3])          # middle of the cups, seen from the centre of the dial
 
 
 def sec(name, z):
@@ -217,21 +218,31 @@ def star_load():
     out = {}
     for mu in sp.MU:
         o, t, m = ones[mu] * 22.9 / 5.8 * at_ring, tens[mu] * 23.9 / 5.6 * at_ring, month[mu] * 23.7 / 7 * at_ring
-        out[mu] = lambda day, first, o=o, t=t, m=m: 0 if day == first else {29: o + t, 30: o, 31: t + m}[day]
+        out[mu] = lambda day, first, o=o, t=t, m=m: 0 if day == first else {29: o + t, 30: o, 31: t + m}.get(day, 0)
     return out
+
+
+def lever_load(c):
+    """Torque in Nmm with which the lever presses its nose on the edge, by its angle."""
+    v, lift0 = tr.load(work / POSE / "click_arm.stl"), np.interp(0, c.u, c.lift)
+    cm, cup = v.center_mass[:2] - CLICK, CUP - c.p
+    def load(an):
+        th = np.deg2rad(-(an - lift0))
+        turn = lambda w: w[0] * np.cos(th) - w[1] * np.sin(th)
+        return -(v.volume * 1.24e-6 * turn(cm) + NUTS * turn(cup)) * 9.81
+    return load
 
 
 def forces():
     """Torque on the ring from the click, with friction, at the steps that matter."""
     c = Click()
-    v = tr.load(work / POSE / "click_arm.stl")
+    lever = lever_load(c)
     ring = sum(tr.load(work / POSE / f"{n}.stl").volume for n in ("year_ring", "season_ring")) * 1.24e-6 * 9.81
     ok, load_ = True, star_load()
     print(f"ring and season ring weigh {ring:.2f} N")
-    lift0 = np.interp(0, c.u, c.lift)
     for mu in (0.0, 0.15, 0.25, 0.35):
         out = {}
-        for name, a, b in (("daily step", 5, 5.5), ("end of April", 31 * 3 + 29, 31 * 3 + 29.5), ("end of February", 31 + 27, 31 + 27.5),
+        for name, a, b in (("daily step", 5, 5.5), ("2 May", 31 * 4, 31 * 4 + 0.5), ("2 March", 62, 62.5), ("end of April", 31 * 3 + 29, 31 * 3 + 29.5), ("end of February", 31 + 27, 31 + 27.5),
                            ("slide to 1 May", 31 * 3 + 29 + LEAVES, 31 * 4 - 0.1), ("slide to 1 March", 31 + 27 + LEAVES, 62 - 0.1)):
             tq = []
             for u in np.arange(a + 0.04, b, 0.04):
@@ -247,11 +258,7 @@ def forces():
                 n = np.array([t[1], -t[0]])
                 f = n + mu * t                              # the ring drags the nose along
                 arm = q - n - c.p
-                th = np.deg2rad(-(an - lift0))
-                cm = v.center_mass[:2] - CLICK
-                cup = np.array([17, -167.0]) - c.p
-                turn = lambda w: w[0] * np.cos(th) - w[1] * np.sin(th)
-                load = -(v.volume * 1.24e-6 * turn(cm) + NUTS * turn(cup)) * 9.81       # Nmm, presses the nose on
+                load = lever(an)
                 N = load / (cross(arm, f) * -1 + mu * 1.8 * np.hypot(*f))
                 if u > b - 0.5 or "slide" in name:
                     N = load / (cross(arm, f) * -1 + mu * 1.8)
@@ -260,7 +267,7 @@ def forces():
                 if not mu:                                # without friction it must match virtual work
                     k = int(round(u * 100))
                     exact = -load * (c.lift[k + 1] - c.lift[k - 1]) / 0.02 / DAY
-                    assert abs(push - exact) < 0.06 * abs(exact) + 8, (u, push, exact)      # 8 Nmm is 5 % of the largest
+                    assert abs(push - exact) < 0.06 * abs(exact) + 138 * NUTS, (u, push, exact)      # about 5 % of the largest
                 drag = mu * (ring + N) * 1.5 / 7 * 91.4 * 1.2   # rollers on M3 screws
                 tq.append((push, drag, load_[mu](int(u) % 31 + 1, int(a) % 31 + 1) if mu and "slide" in name else 0))
             tq = np.array(tq)
@@ -268,10 +275,10 @@ def forces():
         if not mu:
             print("click torque agrees with virtual work")
             continue
-        work_ = {k: -out[k][0] for k in ("daily step", "end of April", "end of February")}
+        work_ = {k: -out[k][0] for k in ("daily step", "2 May", "2 March", "end of April", "end of February")}
         f = {k: x / 12 / 0.8 / 22 + 0.04 for k, x in work_.items()}
         left = {k: out[k][3] for k in ("slide to 1 May", "slide to 1 March")}
-        good = min(left.values()) > 1.5
+        good = min(left.values()) > 2
         ok &= good
         print(f"friction {mu:.2f}: finger pushes with " + ", ".join(f"{x:.2f} N ({k})" for k, x in f.items())
               + f"; that is {max(f.values()) * 44 / 24:.1f} Nmm at the minute hand. Sliding has "

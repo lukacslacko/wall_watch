@@ -18,7 +18,7 @@ POSES = {
     "winter_night": "month=12;date=31;hour=23;minute=55;summer_time=false;wake_at=6;moon_age=0;weight_drop=0",
     "wake_ringing": "month=3;date=1;hour=6;minute=30;summer_time=false;wake_at=6.5;weekday=3",
     "ringing_later": "month=4;date=10;hour=7;minute=20;summer_time=true;wake_at=7;moon_age=20;weekday=5",
-    "long_february": "month=2;date=28;hour=2;minute=2;summer_time=false;wake_at=12;moon_age=3",
+    "long_february": "month=2;date=28;hour=2;minute=2;click_up=0.5;summer_time=false;wake_at=12;moon_age=3",
     "september_end": "month=9;date=30;hour=20;minute=30;summer_time=true;wake_at=21;weight_drop=20;moon_age=25",
 }
 want = sys.argv[2:] or list(POSES)

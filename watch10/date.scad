@@ -183,16 +183,17 @@ module sleeve_pin() tube(0.8,2.5,works_z,pl_c[0]-0.2);
 module sleeve_date() tube(1.7,2.6,60.9,dial_z-0.2);      // date wheel to dial
 module cap() tube(0.62,2.2,0,1.2);         // glued on the end of a 1 mm pin in the dial
 
-/* Weighted click. The ring in front of it keeps it on its rod. Drawn on its pivot, nose in the innermost position. Five M10 nuts sit in the cup. */
-cup_at = [17,-167];                        // swings up to the edge of the dial at the end of February
+/* Weighted click. The ring in front of it keeps it on its rod. Drawn on its pivot, nose in the innermost position. Eight M10 nuts sit in the two cups. */
+cups_at = [[7,-173],[26.1,-169.6]];        // they swing up to the edge of the dial at the end of February
+cup_h = 35;                                // four nuts
 cup_z = 41.5;
 module click_arm() difference() {
-    q = click_n-click_p; c = cup_at-click_p;
+    q = click_n-click_p; c = cups_at[0]-click_p;
     union() {
-        slab([41.5,46.4]) { circle(r=5); rib([0,0],q+1.5*dir(nose_a),5); arc_rib([0,0],c,6,6); translate(c) circle(r=11.6); }
+        slab([41.5,46.4]) { circle(r=5); rib([0,0],q+1.5*dir(nose_a),5); arc_rib([0,0],c,6,6); for(e=cups_at) translate(e-click_p) circle(r=11.6); }
         slab([46.4-eps,49.8]) { hull() { translate(q) circle(r=nose_r,$fn=32); translate(q+2.4*dir(nose_a)) circle(r=1.9); } }
-        at(c,cup_z) { cylinder(r=11.6,h=42); translate([0,0,42-eps]) cylinder(r1=11.6,r2=10.6,h=1); }
+        for(e=cups_at) at(e-click_p,cup_z) { cylinder(r=11.6,h=cup_h); translate([0,0,cup_h-eps]) cylinder(r1=11.6,r2=10.6,h=1); }
     }
     translate([0,0,41.5]) rod(rod_bore,8);
-    at(c,cup_z+1.2) rotate(30) cylinder(d=17.4/cos(30),h=50,$fn=6);
+    for(e=cups_at) at(e-click_p,cup_z+1.2) rotate(10) cylinder(d=17.4/cos(30),h=50,$fn=6);
 }

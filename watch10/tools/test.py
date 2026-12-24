@@ -7,7 +7,7 @@ import subprocess as sp, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 work = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="watch10-")
-RUNS = [("parts", ["build.py"]), ("collisions", ["check.py", work]), ("date", ["date_test.py", work + "/d"]), ("alarm", ["alarm_test.py", work + "/a"]),
+RUNS = [("parts", ["build.py"]), ("collisions", ["check.py", work]), ("date", ["date_test.py", work + "/d"]), ("drop", ["slide_test.py", work + "/r"]), ("alarm", ["alarm_test.py", work + "/a"]),
         ("springs", ["spring_test.py", work + "/w"]), ("gears", ["gear_test.py", work + "/g"]), ("assembly", ["assembly_test.py", work + "/s"])]
 
 

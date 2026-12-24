@@ -124,8 +124,10 @@ nose_r = 1.0;
 edge0 = 112.2;                            // nose centre on 1 March, the lowest place
 slope = 35;                               // flanks of the daily notches
 slide = 50;                               // the drop past the missing days
+catch = [40,52];                          // steeper notch on the 1st after that drop stops the ring, the second for 1 March
 arc1 = 117*day*PI/180;                    // one step along the edge
 notch = 0.5*arc1*tan(slope);
+function notch_h(m,d) = 0.5*arc1*tan(d>=1 || lost((m+10)%12+1)==0 ? slope : catch[m==3 ? 1 : 0]);
 nose_a = 335;
 click_n = edge0*dir(nose_a);              // nose in its innermost position
 click_p = click_n-22*dir(nose_a+90);      // pivot square to the radius, behind the nose, so the ring drags it along
@@ -137,7 +139,7 @@ function last(m) = lost(m)>0 ? 3*unit : 2*unit;       // level of the last day
 // Distance of the nose centre from O when the ring stands at u steps.
 function edge(u) = let(v=u-372*floor(u/372), m=floor(v/31)+1, d=v-31*(m-1), n=len[m-1]-1,
         base=edge0+first(m)+(last(m)-first(m))*min(d,n)/n, f=d-floor(d), low=edge0+first(m%12+1))
-    d<=n ? base+notch*(1-abs(2*f-1)) :
+    d<=n ? base+notch_h(m,d)*(1-abs(2*f-1)) :
     let(e=(d-n)) e<0.5 ? edge0+last(m)+2*notch*e : edge0+last(m)+notch-(edge0+last(m)+notch-low)*(e-0.5)/(lost(m)+0.5);     // lost+0.5 steps down to the 1st
 // Lever angle that puts the nose at distance r. Clockwise is negative and lifts the weight.
 function click_at(r) = let(p=norm(click_p), g=acos((p*p+click_l*click_l-r*r)/(2*p*click_l)), g0=acos((p*p+click_l*click_l-edge0*edge0)/(2*p*click_l))) g0-g;
