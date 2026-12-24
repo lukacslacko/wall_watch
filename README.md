@@ -4,6 +4,8 @@
 
 **[Open the interactive Watch 9 simulation](https://lukacslacko.github.io/wall_watch/watch9/)**
 
+**[Watch 10 prototype: date windows, month, season picture and one alarm](watch10/README.md)**
+
 **[Watch 9 prototype: dial, moon, sunrise and sunset, calendar and two alarms](watch9/README.md)**
 
 **[Watch 8 prototype and build instructions](watch8/README.md)** · [560∶1 CAD](watch8/watch8.scad) · [Energy and motion checks](watch8/engineering.md)

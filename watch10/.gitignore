@@ -1,0 +1,6 @@
+parts/
+print.zip
+__pycache__/
+viewer/cache/
+viewer/dist/
+viewer/data.bin.gz
