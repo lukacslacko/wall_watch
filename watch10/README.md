@@ -4,6 +4,8 @@ Watch 9 with a simpler inside and a calmer face: one alarm, a date in two window
 
 ![Watch 10 from the front](front.png)
 
+**[Open the simulation](https://lukacslacko.github.io/wall_watch/watch10/)** to run the clock, set it, look inside and watch the date change.
+
 | | |
 |---|---|
 | Run time | **10.0 h per metre of drop** (896∶1). A full day needs 2.4 m. |
@@ -46,7 +48,7 @@ Turn things **clockwise** unless noted. Never turn the hands back past midnight 
 
 Leave the ring, weekday and moon alone between 23:00 and 1:00, while the clock is moving them.
 
-**Stop the alarm** by pushing its handle up. It stays silent and arms itself for the next day. Left alone it rings for 2 h.
+**Stop the alarm** by pushing its handle up. It stays silent and arms itself for the next day. Left alone it rings for about 2 h 20 min.
 
 **Wind** by pulling the two thin cords in the middle: the left one lifts the main weight, the right one the alarm weight.
 
@@ -130,7 +132,7 @@ The five springs and the two moon spots are each one file with all of them on a 
 - **Nothing here except the escapement and ratchet has been tried in plastic.** Friction is an estimate, and the 1.5 kg follows from it. Start with the dial off, let the bare movement run, then add one function at a time.
 - **The month end is the delicate moment.** Eight nuts have to pull the ring, both digit discs and the month hand along. By calculation they have at least 3.6 times the force they need at normal friction and 2.4 times with sticky plastic. If the ring stops halfway, grease the edge and check that every disc spins freely. If it runs past the 1st, turn it back by hand and use less grease.
 - The digits may stand up to 7° off centre in their windows if the arbors sit 0.2 mm out of place.
-- The date changes between about 23:50 and 0:20, not in an instant. The weekday hand takes from about 23:10 to 0:50. The jump past missing days is sudden.
+- The date changes between about 23:50 and 0:20, not in an instant. The weekday hand takes from about 23:10 to 0:50. On the last night of a short month the windows first pass through the days that do not exist, held back by the finger, and the ring drops to the 1st at about 0:18.
 - Sunrise and sunset are right to about 2 minutes on average and 8 at worst. Print play adds to that.
 - The moon falls behind by a day about every 10 years.
 
@@ -149,3 +151,15 @@ python tools/sun.py        # new sun cams, for example for another town
 python tools/seasons.py    # season picture
 python tools/render.py     # the two pictures on this page
 ```
+
+## Simulation
+
+`viewer/` makes one offline web page of the running clock, with every printed piece at its real shape and place. It shares its renderer, room light and geometry packing with the [Watch 9 viewer](../watch9/README.md).
+
+```sh
+python viewer/pack.py                   # exports the pieces, measures their motion, writes data.bin.gz
+node viewer/test.mjs                    # runs the simulated clock against the real calendar
+python viewer/build.py node_modules     # needs three 0.187 and esbuild, writes dist/index.html
+```
+
+The motion of the date wheel, digits, springs, weighted click and strike is measured on the real shapes. It is not a force simulation: it does not show friction, wear or a part that is too stiff.

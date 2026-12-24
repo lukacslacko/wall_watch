@@ -53,17 +53,18 @@ button:focus-visible{outline:3px solid #0e8acb;outline-offset:1px}
 #metric{font-variant-numeric:tabular-nums;}
 @media(max-width:750px){#camera button,#steps button{font-size:11.5px;padding:5px 6px}#description{font-size:13px}#markings #measure{font-size:11px;padding:3px 6px}}
 @media(max-width:374px){#camera button,#steps button{font-size:10.5px;padding:4px}#target{padding:5px}#toolbar{padding:3px}}
-#watch{display:flex;align-items:center;gap:16px}
+#watch{display:flex;align-items:center;gap:10px}#watch h1{margin-right:6px}
 #watch h1,#reset{white-space:nowrap}
 #watch a{padding:8px 16px;border-radius:20px;background:#132b49;color:#efe6d2;font:600 14px/1.35 system-ui;text-decoration:none;white-space:nowrap}
 #watch a:hover{background:#28507f}
 #watch a:focus-visible{outline:3px solid #0e8acb;outline-offset:1px}
-@media(min-width:1121px) and (max-width:1270px){header{display:grid;grid-template-columns:auto auto;padding:8px 2.2vw;gap:4px}nav{grid-area:2/1/3/3;justify-content:center}#reset{justify-self:end}}
-@media(max-width:850px){#watch{gap:9px}#watch a{padding:6px 11px;font-size:12px}}
+@media(min-width:1121px) and (max-width:1420px){header{display:grid;grid-template-columns:auto auto;padding:8px 2.2vw;gap:4px}nav{grid-area:2/1/3/3;justify-content:center}#reset{justify-self:end}}
+@media(max-width:850px){#watch{gap:7px}#watch h1{margin-right:2px}#watch a{padding:6px 11px;font-size:12px}#watch a span{display:none}}
 @media(max-width:410px){#watch h1 span{display:none}}
-@media(max-height:530px){#watch a{padding:4px 10px;font-size:11.5px}}
+@media(max-width:350px){#watch{gap:4px}#watch h1{font-size:14px}#watch a{padding:5px 7px;font-size:11px}#reset{padding:5px 6px;font-size:11px}}
+@media(max-height:530px){#watch a{padding:4px 10px;font-size:11.5px}#watch a span{display:none}}
 </style></head><body>
-<header><div id="watch"><h1>Wall watch 8 <span>560 ∶ 1</span></h1><a href="https://lukacslacko.github.io/wall_watch/watch9/">Open Watch 9</a></div><nav id="views"><button>Movement</button><button>Gear train</button><button>Escapement</button><button>Rewind</button><button>Full swing</button><button>Fit cage</button><button>Foot section</button><button id="wireNav">Retaining wire</button></nav><button id="reset">Reset view</button></header>
+<header><div id="watch"><h1>Wall watch 8 <span>560 ∶ 1</span></h1><a href="https://lukacslacko.github.io/wall_watch/watch10/"><span>Open </span>Watch 10</a><a href="https://lukacslacko.github.io/wall_watch/watch9/"><span>Open </span>Watch 9</a></div><nav id="views"><button>Movement</button><button>Gear train</button><button>Escapement</button><button>Rewind</button><button>Full swing</button><button>Fit cage</button><button>Foot section</button><button id="wireNav">Retaining wire</button></nav><button id="reset">Reset view</button></header>
 <div id="toolbar" hidden>
 <div id="steps" role="group" aria-label="Assembly steps"><button><b>1</b>Holes</button><button><b>2</b>Shaft in</button><button><b>3</b>Wire in</button><button><b>4</b>Test stop</button></div>
 <div id="camera" role="group" aria-label="Viewing angle"><button>Side cutaway</button><button>Full shaft</button><button>Front view</button><button>Shaft tip</button></div>

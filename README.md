@@ -2,6 +2,8 @@
 
 **[Open the interactive Watch 8 viewer](https://lukacslacko.github.io/wall_watch/)**
 
+**[Open the interactive Watch 10 simulation](https://lukacslacko.github.io/wall_watch/watch10/)**
+
 **[Open the interactive Watch 9 simulation](https://lukacslacko.github.io/wall_watch/watch9/)**
 
 **[Watch 10 prototype: date windows, month, season picture and one alarm](watch10/README.md)**

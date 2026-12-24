@@ -151,6 +151,7 @@ module star_spring(k) { q = SPRINGS[k];
 }
 function spring_pegs() = [for(q=SPRINGS) each [q[2],q[3]]];
 function roll_points() = roll_at;
+function cups() = cups_at;
 function date_window_y() = num_y;
 function spring_z(k) = SPRINGS[k][8][0];
 
