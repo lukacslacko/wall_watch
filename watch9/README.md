@@ -79,6 +79,22 @@ You can reuse the **escape_wheel, driver, compound, passing_tongue, return_leaf,
 | Cord | Thin, low stretch, under 1 mm. A 30 mm washer sits above the main weight. |
 | Elastic | One very light loop for the midnight lever |
 
+## Simulation
+
+`viewer/` makes one offline web page of the running clock, with every printed piece at its real shape and place.
+
+```
+python viewer/pack.py              # pieces and motion from the CAD files, needs OpenSCAD
+python viewer/build.py node_modules   # viewer/dist/index.html, needs three 0.187 and esbuild
+```
+
+- **Time** runs from a tenth of real speed to 30 days per second. "Watch a moment" jumps to midnight, the end of February, the alarms and more.
+- **Set the clock** in the panel, or drag the hands, date ring, moon and alarm hands on the clock itself. Click the summer time lever, the stop handles and the weights.
+- **Pieces** can each be shown, made transparent, highlighted or hidden, alone or by group.
+- **View** has fixed cameras, four kinds of light, a brass and steel finish, and a slider that takes the clock apart.
+
+The motion of the escapement, strike, weekday, springs and pawls is measured on the real shapes by `viewer/motion.py`. It is not a force simulation: it does not show friction, wear or a part that is too stiff. The room light was baked once with `viewer/room.py` (Blender) into `viewer/room.bin.gz`.
+
 ## Assembly
 
 ![With the dial removed](works.png)
